@@ -81,33 +81,39 @@ header.top {
 
 .list { list-style: none; margin: 0; padding: 0 12px; }
 .card {
-  display: flex; gap: 10px; align-items: center;
-  background: var(--card); border-radius: 14px; padding: 10px; margin-bottom: 8px;
+  display: flex; gap: 12px; align-items: stretch;
+  background: var(--card); border-radius: 14px; padding: 8px; margin-bottom: 10px;
 }
-.rank { width: 30px; flex: none; text-align: center; }
-.rank .n { display: block; font-size: 18px; font-weight: 800; }
-.rank .d { display: block; font-size: 11px; font-weight: 700; }
+.thumb {
+  flex: none; width: 48%; max-width: 260px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+  background: var(--chip); position: relative; align-self: flex-start;
+}
+.thumb.sq { width: 34%; max-width: 180px; aspect-ratio: 4 / 5; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .rk {
+  position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, 0.75); color: #fff;
+  font-weight: 800; font-size: 15px; min-width: 28px; text-align: center;
+  padding: 3px 8px; border-bottom-right-radius: 10px;
+}
+.badge {
+  position: absolute; right: 5px; bottom: 5px; font-size: 10px; font-weight: 700;
+  background: rgba(0, 0, 0, 0.7); color: #fff; padding: 1px 6px; border-radius: 4px;
+}
+.info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 2px 2px 2px 0; }
+.meta-top { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.pill {
+  font-weight: 800; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: 1px 7px; border-radius: 999px; font-size: 12px;
+}
+.d { font-size: 12px; font-weight: 700; }
 .d.up { color: var(--up); } .d.down { color: var(--down); } .d.same { color: var(--muted); }
 .d.new { color: var(--new); }
-.thumb {
-  flex: none; width: 112px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
-  background: var(--chip); position: relative;
-}
-.thumb.sq { width: 72px; aspect-ratio: 1; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.badge {
-  position: absolute; left: 4px; bottom: 4px; font-size: 10px; font-weight: 700;
-  background: rgba(0, 0, 0, 0.7); color: #fff; padding: 1px 5px; border-radius: 4px;
-}
-.info { min-width: 0; flex: 1; }
 .title {
-  font-size: 14px; font-weight: 600; margin: 0 0 3px;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 14px; font-weight: 600; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.score { flex: none; text-align: right; width: 40px; }
-.score .v { font-size: 16px; font-weight: 800; color: var(--accent); }
-.score .l { font-size: 10px; color: var(--muted); display: block; }
+.sub.wrap2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* 같이 보기 */
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
@@ -116,12 +122,8 @@ header.top {
 .mini {
   display: block; background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 8px;
 }
-.mini .thumb { width: 100%; border-radius: 0; }
-.mini .thumb.sq { width: 100%; aspect-ratio: 4 / 3; }
-.mini .rk {
-  position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, 0.72); color: #fff;
-  font-weight: 800; font-size: 13px; padding: 2px 8px; border-bottom-right-radius: 8px;
-}
+.mini .thumb { width: 100%; max-width: none; border-radius: 0; }
+.mini .thumb.sq { width: 100%; max-width: none; aspect-ratio: 4 / 5; }
 .mini .body { padding: 7px 8px 8px; }
 .mini .title { font-size: 12.5px; }
 

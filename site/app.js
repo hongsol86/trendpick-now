@@ -93,10 +93,12 @@ function renderList(p) {
             ? `${esc(x.author)} · ${ago(x.publishedAt)} · 조회수 ${num(x.views)}`
             : `${esc(x.author)} · ${ago(x.publishedAt)} · ${x.views != null ? '조회수 ' + num(x.views) : '좋아요 ' + num(x.likes)}`;
         return `<li><a class="card" href="${link(p, x)}">
-          <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
-          <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>
-          <div class="info"><p class="title">${esc(x.title) || '(내용 없음)'}</p><div class="sub">${meta}</div></div>
-          <div class="score"><span class="v">${x.score}</span><span class="l">하이프</span></div>
+          <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}<span class="rk">${x.r}</span>${typeBadge(p, x)}</div>
+          <div class="info">
+            <div class="meta-top"><span class="pill">🔥 ${x.score}</span>${deltaHTML(x.d, x.n)}</div>
+            <p class="title">${esc(x.title) || '(내용 없음)'}</p>
+            <div class="sub wrap2">${meta}</div>
+          </div>
         </a></li>`;
       })
       .join('') +

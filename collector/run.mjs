@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  COUNTRIES, IG_BUDGET_PER_RUN, SCORE_TAU_H, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, HISTORY_HOURS, CATEGORIES,
+  COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, HISTORY_HOURS, CATEGORIES,
 } from './config.mjs';
 import { fetchCountry, fetchSubscribers, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
-import { hype, freshness, reactionYT, reactionIG, ema } from './score.mjs';
+import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.STATE_FILE || path.join(ROOT, 'state/state.json');
@@ -137,15 +137,6 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
 // ---------- 순위·변동·추이 ----------
 for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
-    // 원점수를 몇 시간에 걸쳐 따라가는 평균 점수로 순위를 매긴다 (순위가 15분마다 크게 뒤집히지 않게).
-    // 처음 등장한 게시물은 원점수의 절반에서 출발해 몇 시간에 걸쳐 올라온다 (첫 실행은 예외).
-    const firstRun = !Object.keys(state.ranks[`${cc}:${p}:all`] || {}).length;
-    for (const x of out[cc][p]) {
-      const k = `${cc}:${p}:${x.id}`;
-      const sm = state.smooth[k];
-      x.raw = sm ? ema(sm.s, x.raw, (now - sm.t) / HOUR, SCORE_TAU_H) : firstRun ? x.raw : x.raw * 0.5;
-      state.smooth[k] = { s: x.raw, t: now };
-    }
     const list = out[cc][p].filter((x) => x.raw > 0).sort((a, b) => b.raw - a.raw).slice(0, TOP_N);
     const max = list[0]?.raw || 1;
     const prevAll = state.ranks[`${cc}:${p}:all`];
@@ -176,7 +167,7 @@ for (const cc of COUNTRIES) {
     out[cc][p] = list.map(({ raw, channelId, ...x }) => x);
   }
 }
-for (const [k, sm] of Object.entries(state.smooth)) if (now - sm.t > 48 * HOUR) delete state.smooth[k];
+delete state.smooth; // 예전 점수 평균 기능의 흔적 정리
 const cutoff = now / 1000 - HISTORY_HOURS * 3600;
 for (const [k, h] of Object.entries(state.hist)) {
   const kept = h.filter((e) => e[0] >= cutoff);
@@ -213,7 +204,7 @@ console.log(
 );
 
 function loadState() {
-  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, smooth: {} };
+  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {} };
   try {
     return { ...empty, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) };
   } catch {

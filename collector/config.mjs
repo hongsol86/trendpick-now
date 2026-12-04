@@ -29,11 +29,8 @@ export const GRAPH_VERSION = 'v24.0';
 export const FRESH_HOURS = { yt: 48, ig: 24 }; // 이 시간 이후부터 신선도 감소
 export const FRESH_HALF_LIFE_H = 24;
 export const MAX_AGE_H = { yt: 24 * 7, ig: 72 }; // 이보다 오래된 게시물은 순위에서 제외
-// 순위 안정화: 값이 클수록 순위가 천천히 바뀐다 (시간 단위)
-// - 속도 평균: 최근 반응 속도를 이 시간 정도의 흐름으로 본다
-// - 점수 평균: 화면 점수를 이 시간 정도에 걸쳐 따라가게 한다. 1위가 반나절쯤 유지되도록 맞춘 값
+// 순위 안정화: 최근 반응 속도를 이 시간 정도의 흐름으로 평균 낸다. 키우면 순위가 더 천천히 바뀐다.
 export const VELOCITY_TAU_H = 3;
-export const SCORE_TAU_H = 4;
 export const MIN_VIEWS_YT = 1000;
 export const TOP_N = 100;
 export const HISTORY_HOURS = 24;
