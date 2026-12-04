@@ -24,9 +24,9 @@ export const YT_COMMENTS_REFRESH_H = 3;
 export const CATEGORIES = ['음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
 
 // 인스타: 한 번 실행할 때 조회할 최대 계정 수 (15분마다 실행 → 시간당 약 4배)
-export const IG_BUDGET_PER_RUN = Number(process.env.IG_BUDGET_PER_RUN || 40);
+export const IG_BUDGET_PER_RUN = Number(process.env.IG_BUDGET_PER_RUN || 30);
 // 앱 사용량(x-app-usage call_count %)이 이 값을 넘으면 이번 실행의 인스타 조회를 멈춘다
-export const IG_USAGE_STOP = 80;
+export const IG_USAGE_STOP = 60;
 export const IG_MEDIA_PER_ACCOUNT = 10;
 export const GRAPH_VERSION = 'v24.0';
 

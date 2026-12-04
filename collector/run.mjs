@@ -112,6 +112,12 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
         };
       }
     } catch (e) {
+      if ([4, 17, 32, 613].includes(e.code)) {
+        // 호출 한도 초과: 계정 탓이 아니므로 실패로 세지 않고 이번 실행의 인스타 조회를 멈춘다.
+        console.warn(`[ig] rate limited — stopping for this run`);
+        errors.push('ig rate limited');
+        break;
+      }
       st.fails = (st.fails || 0) + 1;
       st.lastFetched = now;
       if (st.fails >= 3) st.blockedUntil = now + 24 * HOUR;
