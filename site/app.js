@@ -73,9 +73,10 @@ function render() {
 
 function pick(p) {
   const all = data[p] || [];
-  if (st.cat === '전체') return all.map((x) => ({ ...x, r: x.rank, d: x.delta, n: x.isNew }));
+  if (st.cat === '전체') return all.filter((x) => x.rank <= 100).map((x) => ({ ...x, r: x.rank, d: x.delta, n: x.isNew }));
   return all
-    .filter((x) => x.cat === st.cat)
+    .filter((x) => x.cat === st.cat && x.crank)
+    .sort((a, b) => a.crank - b.crank)
     .map((x) => ({ ...x, r: x.crank, d: x.cdelta, n: x.cnew }));
 }
 

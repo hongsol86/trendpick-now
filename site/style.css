@@ -152,3 +152,11 @@ footer.foot a { text-decoration: underline; }
   background: var(--accent); color: #fff; margin: 12px 0;
 }
 .btn.ghost { background: var(--chip); color: var(--text); }
+
+.comments { list-style: none; margin: 0; padding: 0; }
+.comments li { padding: 10px 0; border-top: 1px solid var(--line); }
+.comments li:first-child { border-top: 0; padding-top: 2px; }
+.c-head { display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
+.c-head b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+.c-head span { color: var(--muted); white-space: nowrap; }
+.comments p { margin: 4px 0 0; font-size: 14px; white-space: pre-line; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }

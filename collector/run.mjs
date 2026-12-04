@@ -5,9 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, HISTORY_HOURS, CATEGORIES,
+  COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, CAT_TOP_N, HISTORY_HOURS, CATEGORIES,
+  YT_COMMENTS_TOP, YT_COMMENTS_PER_VIDEO, YT_COMMENTS_REFRESH_H,
 } from './config.mjs';
-import { fetchCountry, fetchSubscribers, ytUnits } from './youtube.mjs';
+import { fetchCountry, fetchSubscribers, fetchComments, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 
@@ -137,20 +138,22 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
 // ---------- 순위·변동·추이 ----------
 for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
-    const list = out[cc][p].filter((x) => x.raw > 0).sort((a, b) => b.raw - a.raw).slice(0, TOP_N);
-    const max = list[0]?.raw || 1;
+    // 전체 순위는 TOP_N까지, 카테고리 순위는 카테고리마다 CAT_TOP_N까지 내보낸다.
+    // (전체 상위권에 적은 카테고리도 카테고리 탭에서는 충분히 보이도록)
+    const full = out[cc][p].filter((x) => x.raw > 0).sort((a, b) => b.raw - a.raw);
+    const max = full[0]?.raw || 1;
     const prevAll = state.ranks[`${cc}:${p}:all`];
-    list.forEach((x, i) => {
+    full.forEach((x, i) => {
       x.score = Math.max(1, Math.round((100 * x.raw) / max));
       x.rank = i + 1;
       const pr = prevAll?.[x.id];
-      x.delta = pr ? pr - x.rank : null;
-      x.isNew = !!prevAll && Object.keys(prevAll).length > 0 && !pr;
+      x.delta = pr && x.rank <= TOP_N ? pr - x.rank : null;
+      x.isNew = x.rank <= TOP_N && !!prevAll && Object.keys(prevAll).length > 0 && !pr;
     });
     // 카테고리 안에서의 순위와 변동
     for (const cat of CATEGORIES) {
       const prevCat = state.ranks[`${cc}:${p}:${cat}`];
-      const inCat = list.filter((x) => x.cat === cat);
+      const inCat = full.filter((x) => x.cat === cat).slice(0, CAT_TOP_N);
       inCat.forEach((x, i) => {
         x.crank = i + 1;
         const pr = prevCat?.[x.id];
@@ -159,7 +162,8 @@ for (const cc of COUNTRIES) {
       });
       state.ranks[`${cc}:${p}:${cat}`] = Object.fromEntries(inCat.map((x) => [x.id, x.crank]));
     }
-    state.ranks[`${cc}:${p}:all`] = Object.fromEntries(list.map((x) => [x.id, x.rank]));
+    const list = full.filter((x) => x.rank <= TOP_N || x.crank);
+    state.ranks[`${cc}:${p}:all`] = Object.fromEntries(list.filter((x) => x.rank <= TOP_N).map((x) => [x.id, x.rank]));
     for (const x of list) {
       const k = `${cc}:${p}:${x.id}`;
       (state.hist[k] ||= []).push([Math.round(now / 1000), x.score, x.rank]);
@@ -168,6 +172,24 @@ for (const cc of COUNTRIES) {
   }
 }
 delete state.smooth; // 예전 점수 평균 기능의 흔적 정리
+// ---------- 유튜브 인기 댓글 (상위 영상만, 몇 시간에 한 번) ----------
+if (process.env.YT_API_KEY) {
+  const want = new Set();
+  for (const cc of COUNTRIES)
+    for (const x of out[cc].yt) if (x.rank <= YT_COMMENTS_TOP || x.crank <= 5) want.add(x.id);
+  for (const id of want) {
+    const c = state.ytComments[id];
+    if (c && now - c.t < YT_COMMENTS_REFRESH_H * HOUR) continue;
+    try {
+      state.ytComments[id] = { t: now, list: await fetchComments(id, YT_COMMENTS_PER_VIDEO) };
+    } catch (e) {
+      errors.push(`yt comments ${id}: ${e.message}`);
+      break; // 할당량 문제일 수 있으니 이번 실행은 멈춘다
+    }
+  }
+  for (const [id, c] of Object.entries(state.ytComments)) if (now - c.t > 24 * HOUR) delete state.ytComments[id];
+}
+
 const cutoff = now / 1000 - HISTORY_HOURS * 3600;
 for (const [k, h] of Object.entries(state.hist)) {
   const kept = h.filter((e) => e[0] >= cutoff);
@@ -192,6 +214,9 @@ for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig'])
     for (const x of out[cc][p]) hist[`${p}:${x.id}`] = state.hist[`${cc}:${p}:${x.id}`];
   writeJSON(path.join(OUT_DIR, `hist-${cc}.json`), hist);
+  const comments = {};
+  for (const x of out[cc].yt) if (state.ytComments[x.id]?.list?.length) comments[x.id] = state.ytComments[x.id].list;
+  writeJSON(path.join(OUT_DIR, `comments-${cc}.json`), comments);
 }
 writeJSON(path.join(OUT_DIR, 'meta.json'), meta);
 fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
@@ -204,7 +229,7 @@ console.log(
 );
 
 function loadState() {
-  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {} };
+  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, ytComments: {} };
   try {
     return { ...empty, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) };
   } catch {

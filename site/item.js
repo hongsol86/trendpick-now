@@ -11,9 +11,13 @@ $('share').onclick = () => share(document.title);
 $('back').href = `./?c=${c}&p=${p}`;
 
 (async () => {
-  let data, hist;
+  let data, hist, comments;
   try {
-    [data, hist] = await Promise.all([loadJSON(c), loadJSON(`hist-${c}`).catch(() => ({}))]);
+    [data, hist, comments] = await Promise.all([
+      loadJSON(c),
+      loadJSON(`hist-${c}`).catch(() => ({})),
+      p === 'yt' ? loadJSON(`comments-${c}`).catch(() => ({})) : {},
+    ]);
   } catch {
     $('content').innerHTML = '<p class="empty">불러오지 못했어요.</p>';
     return;
@@ -45,8 +49,8 @@ $('back').href = `./?c=${c}&p=${p}`;
     <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:-6px">
       ${stats.slice(2).map(([l, v]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('')}
     </div>
-    <div class="panel"><h3>최근 24시간 하이프 점수</h3>${chart(h, 1, false)}</div>
     <div class="panel"><h3>최근 24시간 순위</h3>${chart(h, 2, true)}</div>
+    ${commentsHTML(p, comments[x.id])}
     <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${p === 'yt' ? '유튜브에서 보기' : '인스타그램에서 보기'}</a>
     <a class="btn ghost" href="./?c=${c}&p=${p}">${country.name} ${PLATFORMS[p]} 순위 전체 보기</a>`;
 })();
@@ -72,4 +76,12 @@ function chart(h, idx, invert) {
     <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
     <circle cx="${xs(last[0])}" cy="${ys(last[idx])}" r="3.5" fill="var(--accent)"/>
   </svg><div class="sub">지금 ${label} · ${range}</div>`;
+}
+
+function commentsHTML(p, list) {
+  if (p !== 'yt') return '';
+  if (!list?.length) return '<div class="panel"><h3>인기 댓글</h3><p class="sub">상위권 영상의 인기 댓글을 몇 시간마다 모아요. 아직 없거나 댓글이 꺼진 영상이에요.</p></div>';
+  return `<div class="panel"><h3>인기 댓글</h3><ul class="comments">${list
+    .map((m) => `<li><div class="c-head"><b>${esc(m.author)}</b><span>${ago(m.at)} · 좋아요 ${num(m.likes)}</span></div><p>${esc(m.text)}</p></li>`)
+    .join('')}</ul></div>`;
 }

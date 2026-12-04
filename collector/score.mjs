@@ -31,6 +31,8 @@ export function hype({ platform, reaction, prev, now, publishedAt, followers }) 
     // 15분 단위 값은 집계가 몰려서 들쭉날쭉하다. 최근 몇 시간의 흐름으로 평균 낸다.
     if (prev.v != null) vRecent = ema(prev.v, vRecent, (now - prev.t) / HOUR, VELOCITY_TAU_H);
   }
+  // 집계 지연으로 15분 사이 숫자가 안 바뀌면 속도가 0이 되어 순위에서 사라진다. 평소 속도의 30%를 바닥으로 둔다.
+  vRecent = Math.max(vRecent, 0.3 * vLife);
   const accel = vLife > 0 ? clamp(vRecent / vLife, 0.3, 4) : 1;
   const fresh = freshness(platform, ageH);
   const scale = Math.pow(Math.max(followers || 0, 1000), 0.15);

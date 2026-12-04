@@ -79,3 +79,25 @@ function parseDuration(iso) {
   if (!m) return 0;
   return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
 }
+
+// 인기 댓글 (관련성 순 상위 n개). 댓글이 꺼진 영상은 빈 배열.
+export async function fetchComments(videoId, n = 10) {
+  try {
+    const j = await call('commentThreads', {
+      part: 'snippet', videoId, order: 'relevance', maxResults: n, textFormat: 'plainText',
+    });
+    return (j.items || []).map((it) => {
+      const c = it.snippet?.topLevelComment?.snippet || {};
+      const text = String(c.textDisplay || '').replace(/\n{2,}/g, '\n');
+      return {
+        author: c.authorDisplayName,
+        text: text.length > 300 ? text.slice(0, 297) + '…' : text,
+        likes: c.likeCount || 0,
+        at: Date.parse(c.publishedAt),
+      };
+    });
+  } catch (e) {
+    if (/disabled|403|404/.test(e.message)) return [];
+    throw e;
+  }
+}

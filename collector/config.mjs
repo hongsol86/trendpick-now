@@ -16,6 +16,11 @@ export const YT_CAT_MAP = {
   26: '뷰티·패션',
 };
 
+// 유튜브 댓글: 나라별 상위 몇 개 영상의 인기 댓글을 가져올지, 몇 시간마다 다시 가져올지
+export const YT_COMMENTS_TOP = 30;
+export const YT_COMMENTS_PER_VIDEO = 10;
+export const YT_COMMENTS_REFRESH_H = 3;
+
 export const CATEGORIES = ['음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
 
 // 인스타: 한 번 실행할 때 조회할 최대 계정 수 (15분마다 실행 → 시간당 약 4배)
@@ -32,5 +37,6 @@ export const MAX_AGE_H = { yt: 24 * 7, ig: 72 }; // 이보다 오래된 게시�
 // 순위 안정화: 최근 반응 속도를 이 시간 정도의 흐름으로 평균 낸다. 키우면 순위가 더 천천히 바뀐다.
 export const VELOCITY_TAU_H = 3;
 export const MIN_VIEWS_YT = 1000;
-export const TOP_N = 100;
+export const TOP_N = 100; // 전체 순위
+export const CAT_TOP_N = 50; // 카테고리별 순위
 export const HISTORY_HOURS = 24;
