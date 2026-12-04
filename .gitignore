@@ -1,0 +1,4 @@
+state/
+site/data/
+node_modules/
+.env

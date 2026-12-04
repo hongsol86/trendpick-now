@@ -1,0 +1,34 @@
+// 수집 설정. 숫자는 초기값이며 운영 데이터를 보고 조정한다.
+
+export const COUNTRIES = ['KR', 'US', 'JP'];
+
+// 유튜브 인기 차트: 전체(최대 200) + 카테고리별(각 50)
+export const YT_CHART_PAGES = 4; // 50 x 4 = 200
+export const YT_CATEGORIES = [10, 20, 1, 24, 25, 17, 22, 26];
+
+// 유튜브 카테고리 번호 -> 화면 카테고리 칩
+export const YT_CAT_MAP = {
+  10: '음악',
+  24: '엔터', 23: '엔터', 1: '엔터',
+  20: '게임',
+  17: '스포츠',
+  25: '뉴스',
+  26: '뷰티·패션',
+};
+
+export const CATEGORIES = ['음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
+
+// 인스타: 한 번 실행할 때 조회할 최대 계정 수 (15분마다 실행 → 시간당 약 4배)
+export const IG_BUDGET_PER_RUN = Number(process.env.IG_BUDGET_PER_RUN || 40);
+// 앱 사용량(x-app-usage call_count %)이 이 값을 넘으면 이번 실행의 인스타 조회를 멈춘다
+export const IG_USAGE_STOP = 80;
+export const IG_MEDIA_PER_ACCOUNT = 10;
+export const GRAPH_VERSION = 'v24.0';
+
+// 하이프 점수
+export const FRESH_HOURS = { yt: 48, ig: 24 }; // 이 시간 이후부터 신선도 감소
+export const FRESH_HALF_LIFE_H = 24;
+export const MAX_AGE_H = { yt: 24 * 7, ig: 72 }; // 이보다 오래된 게시물은 순위에서 제외
+export const MIN_VIEWS_YT = 1000;
+export const TOP_N = 100;
+export const HISTORY_HOURS = 24;

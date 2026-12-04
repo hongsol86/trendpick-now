@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>트렌드픽 나우 · 지금 뜨는 유튜브·인스타 순위</title>
+  <meta name="description" content="한국·미국·일본에서 지금 가장 빠르게 뜨는 유튜브 영상과 인스타그램 게시물을 15분마다 순위로 보여드려요.">
+  <meta name="theme-color" content="#ff3d57">
+  <meta property="og:title" content="트렌드픽 나우">
+  <meta property="og:description" content="지금 이 나라가 반응하는 유튜브·인스타 순위, 15분마다 갱신">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="bar">
+        <div class="logo">트렌드픽 <b>나우</b></div>
+        <span class="updated" id="updated"></span>
+        <button class="icon-btn" id="share" aria-label="공유"></button>
+      </div>
+      <div class="countries" id="countries" role="group" aria-label="국가"></div>
+      <div class="tabs" id="tabs" role="tablist">
+        <button role="tab" data-p="yt">유튜브</button>
+        <button role="tab" data-p="ig">인스타그램</button>
+        <button role="tab" data-p="both">같이 보기</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="ptr" id="ptr">놓으면 새로고침</div>
+    <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
+    <p class="note" id="note"></p>
+    <div id="content"></div>
+    <footer class="foot">
+      순위는 공식 API로 모은 공개 지표를 바탕으로 계산해요.<br>
+      인스타그램은 주요 계정 기준 순위예요. · <a href="privacy.html">개인정보처리방침</a>
+    </footer>
+  </main>
+  <!-- 하단 배너 광고 자리 (3단계에서 AdSense 앵커 광고를 붙인다) -->
+  <div id="ad-slot" aria-hidden="true"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

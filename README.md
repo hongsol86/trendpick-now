@@ -1,0 +1,34 @@
+# 트렌드픽 나우
+
+한국·미국·일본에서 지금 가장 빠르게 뜨는 유튜브 영상과 인스타그램 게시물을 15분마다 순위로 보여주는 모바일웹 (1단계 MVP).
+
+## 구조
+
+- `collector/` — 15분마다 실행되는 수집기 (Node 22, 외부 패키지 없음)
+  - `youtube.mjs` 국가별 인기 차트(전체 200 + 카테고리별 50) 수집
+  - `instagram.mjs` Business Discovery로 시드 계정(`ig-seeds.json`)의 최근 게시물 수집
+  - `score.mjs` 하이프 점수 계산, `config.mjs` 조정 가능한 숫자
+  - `run.mjs` 전체 실행 → `site/data/*.json` 생성, 상태는 `state/state.json`
+- `site/` — 정적 모바일웹 (빌드 과정 없음). `index.html` 순위, `item.html` 상세
+- `.github/workflows/collect.yml` — GitHub Actions가 15분마다 수집하고 GitHub Pages에 배포
+
+## 필요한 비밀값 (GitHub → Settings → Secrets and variables → Actions)
+
+| 이름 | 내용 |
+| --- | --- |
+| `YT_API_KEY` | YouTube Data API 키 |
+| `IG_ACCESS_TOKEN` | 인스타 장기 토큰 (60일마다 갱신 필요) |
+| `IG_USER_ID` | 우리 인스타 프로페셔널 계정 ID |
+
+## 로컬에서 돌려보기
+
+```bash
+export YT_API_KEY=... IG_ACCESS_TOKEN=... IG_USER_ID=...
+node collector/run.mjs           # site/data 생성
+cd site && python3 -m http.server 8080
+```
+
+## 하이프 점수 (초기값)
+
+`√(최근 시간당 반응 증가) × 가속도(0.3~4) × 신선도 ÷ 계정규모^0.15`, 플랫폼별로 따로 0~100 정규화.
+반응: 유튜브 = 조회수 + 좋아요×5 + 댓글×10, 릴스 = 조회수 + 좋아요×5 + 댓글×15, 사진 = (좋아요 + 댓글×3)×10.
