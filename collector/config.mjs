@@ -4,7 +4,7 @@ export const COUNTRIES = ['KR', 'US', 'JP'];
 
 // 유튜브 인기 차트: 전체(최대 200) + 카테고리별(각 50)
 export const YT_CHART_PAGES = 4; // 50 x 4 = 200
-export const YT_CATEGORIES = [10, 20, 1, 24, 25, 17, 22, 26];
+export const YT_CATEGORIES = [10, 20, 1, 24, 25, 17, 22];
 
 // 유튜브 카테고리 번호 -> 화면 카테고리 칩
 export const YT_CAT_MAP = {
@@ -13,13 +13,16 @@ export const YT_CAT_MAP = {
   20: '게임',
   17: '스포츠',
   25: '뉴스',
-  26: '뷰티·패션',
+  // 26(노하우·스타일)은 요리·생활팁이 대부분이라 '기타'로 둔다. 뷰티·패션은 채널 풀(yt-beauty-channels.json)로 채운다.
 };
 
 // 유튜브 댓글: 나라별 상위 몇 개 영상의 인기 댓글을 가져올지, 몇 시간마다 다시 가져올지
 export const YT_COMMENTS_TOP = 30;
 export const YT_COMMENTS_PER_VIDEO = 10;
 export const YT_COMMENTS_REFRESH_H = 3;
+
+// 뷰티·패션 채널 풀: 각 채널의 새 업로드를 몇 시간마다 확인할지 (실행마다 일부 채널씩 나눠서 확인)
+export const YT_POOL_CHECK_H = 1;
 
 export const CATEGORIES = ['음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
 
@@ -37,6 +40,6 @@ export const MAX_AGE_H = { yt: 24 * 7, ig: 72 }; // 이보다 오래된 게시�
 // 순위 안정화: 최근 반응 속도를 이 시간 정도의 흐름으로 평균 낸다. 키우면 순위가 더 천천히 바뀐다.
 export const VELOCITY_TAU_H = 3;
 export const MIN_VIEWS_YT = 1000;
-export const TOP_N = 100; // 전체 순위
+export const TOP_N = 200; // 전체 순위
 export const CAT_TOP_N = 50; // 카테고리별 순위
 export const HISTORY_HOURS = 24;

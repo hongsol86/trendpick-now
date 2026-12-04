@@ -55,12 +55,15 @@ header.top {
 .icon-btn { padding: 6px; border-radius: 8px; color: var(--muted); display: inline-flex; }
 .icon-btn:active { background: var(--chip); }
 
-.countries { display: flex; gap: 6px; padding: 4px 16px 8px; }
-.countries button {
-  flex: 1; padding: 7px 0; border-radius: 10px; background: var(--chip);
-  font-size: 14px; font-weight: 600; color: var(--muted);
+.country-pick {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  background: var(--chip); border-radius: 999px; padding: 5px 10px; font-size: 14px; font-weight: 700;
 }
-.countries button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.country-pick select {
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--text);
+  font: inherit; padding: 0; cursor: pointer;
+}
+.country-pick svg { color: var(--muted); }
 
 .tabs { display: flex; padding: 0 16px; }
 .tabs button {
@@ -84,11 +87,14 @@ header.top {
   display: flex; gap: 12px; align-items: stretch;
   background: var(--card); border-radius: 14px; padding: 8px; margin-bottom: 10px;
 }
+.rank { width: 34px; flex: none; text-align: center; align-self: center; }
+.rank .n { display: block; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+.rank .d { display: block; margin-top: 2px; }
 .thumb {
-  flex: none; width: 48%; max-width: 260px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+  flex: none; width: 44%; max-width: 240px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
   background: var(--chip); position: relative; align-self: flex-start;
 }
-.thumb.sq { width: 34%; max-width: 180px; aspect-ratio: 4 / 5; }
+.thumb.sq { width: 32%; max-width: 180px; aspect-ratio: 4 / 5; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb .rk {
   position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, 0.75); color: #fff;
@@ -114,18 +120,6 @@ header.top {
 }
 .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sub.wrap2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-
-/* 같이 보기 */
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
-.duo h2 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; gap: 5px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.mini {
-  display: block; background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 8px;
-}
-.mini .thumb { width: 100%; max-width: none; border-radius: 0; }
-.mini .thumb.sq { width: 100%; max-width: none; aspect-ratio: 4 / 5; }
-.mini .body { padding: 7px 8px 8px; }
-.mini .title { font-size: 12.5px; }
 
 .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
 .ptr {
@@ -160,3 +154,13 @@ footer.foot a { text-decoration: underline; }
 .c-head b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
 .c-head span { color: var(--muted); white-space: nowrap; }
 .comments p { margin: 4px 0 0; font-size: 14px; white-space: pre-line; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+
+.more {
+  display: flex; justify-content: center; align-items: baseline; gap: 8px;
+  margin: 6px 12px 0; padding: 14px; border-radius: 12px; background: var(--chip);
+  font-weight: 700; font-size: 15px;
+}
+.more small { color: var(--muted); font-weight: 600; font-size: 12px; }
+.end { text-align: center; color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+.ad-infeed:empty { display: none; }
+li[id^='r'] { scroll-margin-top: 140px; }

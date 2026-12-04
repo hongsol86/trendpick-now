@@ -11,13 +11,9 @@ $('share').onclick = () => share(document.title);
 $('back').href = `./?c=${c}&p=${p}`;
 
 (async () => {
-  let data, hist, comments;
+  let data, hist;
   try {
-    [data, hist, comments] = await Promise.all([
-      loadJSON(c),
-      loadJSON(`hist-${c}`).catch(() => ({})),
-      p === 'yt' ? loadJSON(`comments-${c}`).catch(() => ({})) : {},
-    ]);
+    [data, hist] = await Promise.all([loadJSON(c), loadJSON(`hist-${c}`).catch(() => ({}))]);
   } catch {
     $('content').innerHTML = '<p class="empty">불러오지 못했어요.</p>';
     return;
@@ -41,19 +37,61 @@ $('back').href = `./?c=${c}&p=${p}`;
     <div class="hero">${img(p === 'yt' ? x.thumbLarge || x.thumb : x.thumb, x.title)}</div>
     <h1>${esc(x.title) || '(내용 없음)'}</h1>
     <div class="sub">${esc(x.author)} · ${ago(x.publishedAt)} 게시 · ${country.flag} ${country.name} ${PLATFORMS[p]} ${x.cat}</div>
-    <div class="stats">
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
       <div class="stat"><div class="v">${x.rank}위</div><div class="l">${deltaHTML(x.delta, x.isNew)}</div></div>
-      <div class="stat"><div class="v" style="color:var(--accent)">${x.score}</div><div class="l">하이프 점수</div></div>
       ${stats.slice(0, 2).map(([l, v]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('')}
     </div>
     <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:-6px">
       ${stats.slice(2).map(([l, v]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('')}
     </div>
     <div class="panel"><h3>최근 24시간 순위</h3>${chart(h, 2, true)}</div>
-    ${commentsHTML(p, comments[x.id])}
     <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${p === 'yt' ? '유튜브에서 보기' : '인스타그램에서 보기'}</a>
-    <a class="btn ghost" href="./?c=${c}&p=${p}">${country.name} ${PLATFORMS[p]} 순위 전체 보기</a>`;
+    <a class="btn ghost" href="./?c=${c}&p=${p}">${country.name} ${PLATFORMS[p]} 순위 전체 보기</a>
+    ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : `<div class="panel"><h3>댓글 ${num(x.comments)}개</h3><p class="sub">인스타그램은 공식 API로 다른 계정의 댓글을 볼 수 없어요. 인스타그램에서 확인해 주세요.</p></div>`}`;
+  if (p === 'yt') initComments(x.id, c);
 })();
+
+// ---------- 댓글: 상세 화면을 열 때 유튜브에서 바로 가져온다 ----------
+async function initComments(videoId, cc) {
+  const key = window.TP_CONFIG?.ytKey;
+  const list = $('clist');
+  const state = $('cstate');
+  const add = (items) => {
+    list.insertAdjacentHTML('beforeend', items.map((m) =>
+      `<li><div class="c-head"><b>${esc(m.author)}</b><span>${ago(m.at)} · 좋아요 ${num(m.likes)}${m.replies ? ` · 답글 ${num(m.replies)}` : ''}</span></div><p>${esc(m.text)}</p></li>`).join(''));
+  };
+  if (!key) {
+    // 브라우저용 키가 아직 없으면 수집기가 모아 둔 인기 댓글을 보여준다
+    const saved = (await loadJSON(`comments-${cc}`).catch(() => ({})))[videoId] || [];
+    add(saved);
+    state.textContent = saved.length ? '' : '아직 불러온 댓글이 없어요.';
+    return;
+  }
+  let token = '';
+  let order = 'relevance';
+  const more = async () => {
+    state.textContent = '불러오는 중…';
+    const qs = new URLSearchParams({ part: 'snippet', videoId, order, maxResults: 20, textFormat: 'plainText', key });
+    if (token) qs.set('pageToken', token);
+    try {
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?${qs}`);
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error?.errors?.[0]?.reason || r.status);
+      add((j.items || []).map((it) => {
+        const s = it.snippet.topLevelComment.snippet;
+        return { author: s.authorDisplayName, text: s.textDisplay, likes: s.likeCount, at: Date.parse(s.publishedAt), replies: it.snippet.totalReplyCount };
+      }));
+      token = j.nextPageToken || '';
+      if (!list.children.length) state.textContent = '아직 댓글이 없어요.';
+      else if (token) state.innerHTML = '<button class="btn ghost" id="cmore" style="width:100%;margin:8px 0 0">댓글 더 보기</button>';
+      else state.textContent = '마지막 댓글이에요.';
+      $('cmore')?.addEventListener('click', more);
+    } catch (e) {
+      state.textContent = /commentsDisabled/.test(e.message) ? '댓글이 꺼진 영상이에요.' : '댓글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+  };
+  more();
+}
 
 // 작은 선 그래프 (SVG). idx: 1=점수, 2=순위. invert=true면 1위가 위로.
 function chart(h, idx, invert) {
@@ -76,12 +114,4 @@ function chart(h, idx, invert) {
     <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
     <circle cx="${xs(last[0])}" cy="${ys(last[idx])}" r="3.5" fill="var(--accent)"/>
   </svg><div class="sub">지금 ${label} · ${range}</div>`;
-}
-
-function commentsHTML(p, list) {
-  if (p !== 'yt') return '';
-  if (!list?.length) return '<div class="panel"><h3>인기 댓글</h3><p class="sub">상위권 영상의 인기 댓글을 몇 시간마다 모아요. 아직 없거나 댓글이 꺼진 영상이에요.</p></div>';
-  return `<div class="panel"><h3>인기 댓글</h3><ul class="comments">${list
-    .map((m) => `<li><div class="c-head"><b>${esc(m.author)}</b><span>${ago(m.at)} · 좋아요 ${num(m.likes)}</span></div><p>${esc(m.text)}</p></li>`)
-    .join('')}</ul></div>`;
 }

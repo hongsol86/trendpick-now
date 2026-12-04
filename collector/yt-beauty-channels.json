@@ -1,0 +1,277 @@
+{
+ "_설명": "뷰티·패션 채널 풀. 인기 차트에 뷰티 영상이 적어서, 이 채널들의 최근 영상을 따로 추적해 뷰티·패션 카테고리에 넣는다.",
+ "KR": [
+  {
+   "id": "UC9kmlDcqksaOnCkC_qzGacA",
+   "name": "RISABAE"
+  },
+  {
+   "id": "UCnFFOjljp1_sacTz7PfIIyg",
+   "name": "LeoJ Makeup"
+  },
+  {
+   "id": "UC5xK2Xdrud3-KGjkS1Igumg",
+   "name": "씬님"
+  },
+  {
+   "id": "UC9gW47NqzI1x7e8qsflvUUw",
+   "name": "한별"
+  },
+  {
+   "id": "UCnekLiljel-Px4ClMC7b3mg",
+   "name": "회사원A"
+  },
+  {
+   "id": "UCtfyAiqf095_0_ux8ruwGfA",
+   "name": "MUSINSA TV"
+  },
+  {
+   "id": "UCjO3ji06DxmTM1RrzLVwmkA",
+   "name": "W KOREA"
+  },
+  {
+   "id": "UC2DHU9RPlx9DpY0pMfL7jBg",
+   "name": "VOGUE KOREA"
+  },
+  {
+   "id": "UCcwtrNEHqIKU_1-w6Se1i_w",
+   "name": "Harper's BAZAAR Korea"
+  },
+  {
+   "id": "UCuZu8NrpBG4WPXRi-hPBl-A",
+   "name": "조효진"
+  },
+  {
+   "id": "UCT-_4GqC-yLY1xtTHhwY0hA",
+   "name": "PONY Syndrome"
+  },
+  {
+   "id": "UCxM21Vv4bWq106MxIPvrGQw",
+   "name": "써니"
+  },
+  {
+   "id": "UCn_fZLXut_Tj9-QihG_9l0g",
+   "name": "안다"
+  },
+  {
+   "id": "UCChdHmdkgTpk0iyuODYxJIw",
+   "name": "해니"
+  },
+  {
+   "id": "UCANG9nPHHhmyOtMVk0bWgaA",
+   "name": "다예"
+  },
+  {
+   "id": "UCH2mJnztSdNh8ADp2KmtUMQ",
+   "name": "유트루"
+  },
+  {
+   "id": "UC0-yyrDjTJ1YFzmV12vEp0Q",
+   "name": "시네"
+  },
+  {
+   "id": "UCY2YdDn7zXtRbNR0fJ9V_YQ",
+   "name": "아랑"
+  },
+  {
+   "id": "UChaTUCM7bPBTJaIZQ83PNwQ",
+   "name": "스완 현실남자관리"
+  },
+  {
+   "id": "UCMWjW6pofWn1f988jGd4-xw",
+   "name": "딩고 뷰티"
+  },
+  {
+   "id": "UCIREieh5LH-N-jmZO27U7gA",
+   "name": "데이지"
+  },
+  {
+   "id": "UCc_vOO8-XNMT8KmIVTEbt5g",
+   "name": "소윤"
+  },
+  {
+   "id": "UCPhP8VrLREoTLTON63of0GA",
+   "name": "피부는민동성"
+  },
+  {
+   "id": "UC8a6z7i9qypp9PqJ_0HhBrw",
+   "name": "깡스타일리스트"
+  },
+  {
+   "id": "UCzYB6YA5f-Tc7GQcIese7pg",
+   "name": "옆집언니 최실장"
+  },
+  {
+   "id": "UCbOwqHbQf0uspeRe7lY8e6Q",
+   "name": "스타일가이드 최겨울"
+  },
+  {
+   "id": "UCs0dIu9USYQnSyPcekI8Y6A",
+   "name": "혜인"
+  }
+ ],
+ "US": [
+  {
+   "id": "UCucot-Zp428OwkyRm2I7v2Q",
+   "name": "James Charles"
+  },
+  {
+   "id": "UCzTKskwIc_-a0cGvCXA848Q",
+   "name": "NikkieTutorials"
+  },
+  {
+   "id": "UCbO9bltbkYwa56nZFQx6XJg",
+   "name": "Manny Mua"
+  },
+  {
+   "id": "UCT_CSXR_a20b1_fR6VMjp_A",
+   "name": "Alix Earle"
+  },
+  {
+   "id": "UCnQhwPVwcP-DnbUZtIMrupw",
+   "name": "bestdressed"
+  },
+  {
+   "id": "UCRXiA3h1no_PFkb1JCP0yMA",
+   "name": "Vogue"
+  },
+  {
+   "id": "UCzJIliq68IHSn-Kwgjeg2AQ",
+   "name": "Jackie Aina"
+  },
+  {
+   "id": "UC8v4vz_n2rys6Yxpj8LuOBA",
+   "name": "KathleenLights"
+  },
+  {
+   "id": "UC3EFKdXAU99j3ppGgvTz7XQ",
+   "name": "Bretman Rock"
+  },
+  {
+   "id": "UCkvK_5omS-42Ovgah8KRKtg",
+   "name": "jeffreestar"
+  },
+  {
+   "id": "UCb0tMboxhHE8Jx6-nhJmRPw",
+   "name": "Allure"
+  },
+  {
+   "id": "UCY9eEaH19ulZmdusctU1ejA",
+   "name": "Glamour"
+  },
+  {
+   "id": "UCzsF1ghKHeif7AmTNlRYAzQ",
+   "name": "Harper's BAZAAR"
+  },
+  {
+   "id": "UCV8Do0nwSrYP7lwPBS4LWpw",
+   "name": "ELLE"
+  },
+  {
+   "id": "UCsZsDjpf2Ppv_cT2K6_q2cw",
+   "name": "Refinery29"
+  },
+  {
+   "id": "UC9YX5x_VU8gfe0Oui0TaLJg",
+   "name": "Sephora"
+  },
+  {
+   "id": "UC0HVR9T6oFS3veefhGCGEsw",
+   "name": "Fenty Beauty"
+  },
+  {
+   "id": "UCvOtsjwO04Seaep0J2clYEw",
+   "name": "Rare Beauty"
+  },
+  {
+   "id": "UC2sYit3cZ2CuD_8FHYH7O_Q",
+   "name": "Hyram"
+  },
+  {
+   "id": "UCbAwSkqJ1W_Eg7wr3cp5BUA",
+   "name": "Safiya Nygaard"
+  }
+ ],
+ "JP": [
+  {
+   "id": "UCfCY70zRsvnnKzQ39mBq0rw",
+   "name": "sasakiasahi"
+  },
+  {
+   "id": "UCdhJWTqm6JDadOO4MJDmX5Q",
+   "name": "ELLE Japan"
+  },
+  {
+   "id": "UCn1qbwd476aiRH9d8RT5D0Q",
+   "name": "VOGUE JAPAN"
+  },
+  {
+   "id": "UCvm-1tfv4nk4dz_EHeRGbXw",
+   "name": "UNIQLO"
+  },
+  {
+   "id": "UCKk98lb-qouU__4Z1qt5aSg",
+   "name": "長井かおり"
+  },
+  {
+   "id": "UC_8fshTNexfowOdc4rgpxFg",
+   "name": "整形メイクのみゆ"
+  },
+  {
+   "id": "UCZSso0ls5SDHohsHjawvsYQ",
+   "name": "ALISAのメイク講座"
+  },
+  {
+   "id": "UCSC9rYQAZibeNTJ6K1N17wg",
+   "name": "かじえり"
+  },
+  {
+   "id": "UCmsA3A5_HKBwI9OktSttTFg",
+   "name": "fukuse yuuri"
+  },
+  {
+   "id": "UC8oF7jmQsKbMVrCv5LrP32w",
+   "name": "HIRO BEAUTY CHANNEL"
+  },
+  {
+   "id": "UCjW-KhfkUYhjwD7lqN-LcFg",
+   "name": "さゆりメイク"
+  },
+  {
+   "id": "UCh5LWSF2hSUn31VElkBklCg",
+   "name": "ありちゃん"
+  },
+  {
+   "id": "UC_226ocwA3qmdpY2umXy9bA",
+   "name": "コスメヲタちゃんねるサラ"
+  },
+  {
+   "id": "UCFYXTCJdHMCgsgxgThuyfWA",
+   "name": "しゅう"
+  },
+  {
+   "id": "UCCvXMcD5_hwyLAPyROvF9GQ",
+   "name": "Tsumiki"
+  },
+  {
+   "id": "UCT_5ZVLU7zdeYbhiehj3f_Q",
+   "name": "二宮こずえ"
+  },
+  {
+   "id": "UCXrp0H7BPBHx2YTYMiiKEAA",
+   "name": "げんじ"
+  },
+  {
+   "id": "UCagAVZFPcLh9UMDidIUfXKQ",
+   "name": "MBチャンネル"
+  },
+  {
+   "id": "UCOSx7aJSDJ3GdSieMgx2F_w",
+   "name": "JAPAN STREET STYLE"
+  },
+  {
+   "id": "UCagYXYqBUVIdE7gKc6bcuSA",
+   "name": "Takahiro Kawashima"
+  }
+ ]
+}

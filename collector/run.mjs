@@ -6,9 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, CAT_TOP_N, HISTORY_HOURS, CATEGORIES,
-  YT_COMMENTS_TOP, YT_COMMENTS_PER_VIDEO, YT_COMMENTS_REFRESH_H,
+  YT_COMMENTS_TOP, YT_COMMENTS_PER_VIDEO, YT_COMMENTS_REFRESH_H, YT_POOL_CHECK_H,
 } from './config.mjs';
-import { fetchCountry, fetchSubscribers, fetchComments, ytUnits } from './youtube.mjs';
+import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 
@@ -16,6 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.STATE_FILE || path.join(ROOT, 'state/state.json');
 const OUT_DIR = process.env.OUT_DIR || path.join(ROOT, 'site/data');
 const SEEDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'collector/ig-seeds.json'), 'utf8'));
+const BEAUTY = JSON.parse(fs.readFileSync(path.join(ROOT, 'collector/yt-beauty-channels.json'), 'utf8'));
 const HOUR = 3600e3;
 const now = Date.now();
 
@@ -34,6 +35,32 @@ if (process.env.YT_API_KEY) {
       console.error(`[yt] ${cc}`, e.message);
     }
   }
+  // 뷰티·패션 채널 풀: 채널마다 YT_POOL_CHECK_H 시간에 한 번 새 업로드를 확인하고,
+  // 최근 7일 영상은 매 실행 통계를 갱신해 뷰티·패션 카테고리로 순위에 넣는다.
+  for (const cc of COUNTRIES) {
+    if (!ytByCountry[cc]) continue;
+    const pool = (state.ytPool[cc] ||= { checked: {}, videos: {} });
+    for (const ch of BEAUTY[cc] || []) {
+      if (now - (pool.checked[ch.id] || 0) < YT_POOL_CHECK_H * HOUR * (0.9 + Math.random() * 0.2)) continue;
+      try {
+        for (const v of await fetchRecentUploads(ch.id)) pool.videos[v.id] = v.publishedAt;
+        pool.checked[ch.id] = now;
+      } catch (e) {
+        errors.push(`yt pool ${ch.name}: ${e.message}`);
+        pool.checked[ch.id] = now;
+      }
+    }
+    for (const [id, t] of Object.entries(pool.videos)) if (now - t > MAX_AGE_H.yt * HOUR) delete pool.videos[id];
+    const inChart = new Map(ytByCountry[cc].map((v) => [v.id, v]));
+    for (const id of Object.keys(pool.videos)) if (inChart.has(id)) inChart.get(id).cat = '뷰티·패션';
+    const need = Object.keys(pool.videos).filter((id) => !inChart.has(id));
+    try {
+      for (const v of await fetchVideos(need)) ytByCountry[cc].push({ ...v, cat: '뷰티·패션' });
+    } catch (e) {
+      errors.push(`yt pool videos ${cc}: ${e.message}`);
+    }
+  }
+
   // 구독자 수: 하루 한 번만 갱신
   const stale = new Set();
   for (const vids of Object.values(ytByCountry))
@@ -179,7 +206,8 @@ for (const cc of COUNTRIES) {
 }
 delete state.smooth; // 예전 점수 평균 기능의 흔적 정리
 // ---------- 유튜브 인기 댓글 (상위 영상만, 몇 시간에 한 번) ----------
-if (process.env.YT_API_KEY) {
+// 웹에서 상세 화면을 열 때 바로 가져오는 브라우저용 키(YT_BROWSER_KEY)가 있으면 미리 모으지 않는다.
+if (process.env.YT_API_KEY && !process.env.YT_BROWSER_KEY) {
   const want = new Set();
   for (const cc of COUNTRIES)
     for (const x of out[cc].yt) if (x.rank <= YT_COMMENTS_TOP || x.crank <= 5) want.add(x.id);
@@ -235,7 +263,7 @@ console.log(
 );
 
 function loadState() {
-  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, ytComments: {} };
+  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, ytComments: {}, ytPool: {} };
   try {
     return { ...empty, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) };
   } catch {

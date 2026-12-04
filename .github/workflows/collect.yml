@@ -44,7 +44,14 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_BROWSER_KEY: ${{ secrets.YT_BROWSER_KEY }}
         run: node collector/run.mjs
+
+      # 상세 화면에서 댓글을 바로 불러올 브라우저용 키 (사이트 주소로만 쓸 수 있게 제한한 키)
+      - name: 웹 설정 파일 만들기
+        env:
+          YT_BROWSER_KEY: ${{ secrets.YT_BROWSER_KEY }}
+        run: echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}' };" > site/config.js
 
       - name: 상태 저장
         if: always()

@@ -40,6 +40,27 @@ export async function fetchCountry(cc) {
   return [...videos.values()];
 }
 
+// 채널의 최근 업로드 (업로드 재생목록 = 'UU' + 채널ID 뒷부분). 1유닛.
+export async function fetchRecentUploads(channelId, n = 10) {
+  const j = await call('playlistItems', {
+    part: 'contentDetails', playlistId: 'UU' + channelId.slice(2), maxResults: n,
+  });
+  return (j.items || []).map((it) => ({
+    id: it.contentDetails.videoId,
+    publishedAt: Date.parse(it.contentDetails.videoPublishedAt),
+  }));
+}
+
+// 영상 ID 목록의 상세 정보 (50개씩 1유닛)
+export async function fetchVideos(ids) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const j = await call('videos', { part: 'snippet,statistics,contentDetails', id: ids.slice(i, i + 50).join(','), maxResults: 50 });
+    for (const it of j.items || []) out.push(toVideo(it));
+  }
+  return out;
+}
+
 // 채널 구독자 수 (50개씩). 하루 한 번만 갱신하도록 호출하는 쪽에서 캐시한다.
 export async function fetchSubscribers(channelIds) {
   const out = {};

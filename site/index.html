@@ -17,13 +17,16 @@
       <div class="bar">
         <div class="logo">트렌드픽 <b>나우</b></div>
         <span class="updated" id="updated"></span>
+        <label class="country-pick" title="국가 선택">
+          <span id="flag" aria-hidden="true"></span>
+          <select id="country" aria-label="국가 선택"></select>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </label>
         <button class="icon-btn" id="share" aria-label="공유"></button>
       </div>
-      <div class="countries" id="countries" role="group" aria-label="국가"></div>
       <div class="tabs" id="tabs" role="tablist">
         <button role="tab" data-p="yt">유튜브</button>
         <button role="tab" data-p="ig">인스타그램</button>
-        <button role="tab" data-p="both">같이 보기</button>
       </div>
     </div>
   </header>
