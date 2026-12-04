@@ -28,6 +28,8 @@ export function hype({ platform, reaction, prev, now, publishedAt, followers }) 
   let vRecent = vLife;
   if (prev && now - prev.t >= 5 * 60e3 && prev.t > publishedAt) {
     vRecent = Math.max(0, reaction - prev.r) / ((now - prev.t) / HOUR);
+    // 유튜브·인스타 집계가 몰려서 갱신되는 탓에 15분 단위 값이 들쭉날쭉하다. 직전 값과 반씩 섞어 완만하게 한다.
+    if (prev.v != null) vRecent = 0.5 * vRecent + 0.5 * prev.v;
   }
   const accel = vLife > 0 ? clamp(vRecent / vLife, 0.3, 4) : 1;
   const fresh = freshness(platform, ageH);

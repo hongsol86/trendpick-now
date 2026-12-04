@@ -56,7 +56,7 @@ if (process.env.YT_API_KEY) {
         platform: 'yt', reaction: r, prev: prevMap[v.id], now,
         publishedAt: v.publishedAt, followers: state.ytSubs[v.channelId]?.n,
       });
-      nextMap[v.id] = { t: now, r };
+      nextMap[v.id] = { t: now, r, v: h.vRecent };
       const ageH = (now - v.publishedAt) / HOUR;
       if (v.views < MIN_VIEWS_YT || ageH > MAX_AGE_H.yt) continue;
       out[cc].yt.push({ ...v, subs: state.ytSubs[v.channelId]?.n ?? null, raw: h.raw });
@@ -77,7 +77,7 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
       if (st.blockedUntil && st.blockedUntil > now) return null;
       const since = st.lastFetched ? now - st.lastFetched : 1e12;
       if (since < 14 * 60e3) return null;
-      return { a, prio: since * (st.hot ? 12 : 1) };
+      return { a, prio: since * (st.hot ? 12 : 1) * (1 + Math.random() * 0.1) }; // 동점이면 나라가 섞이도록 약간 무작위
     })
     .filter(Boolean)
     .sort((x, y) => y.prio - x.prio)
@@ -107,7 +107,7 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
         });
         state.igPosts[p.id] = {
           ...p, cc: a.cc, cat: a.cat, author: acc.name, username: acc.username,
-          followers: acc.followers, snap: { t: now, r }, vRecent: h.vRecent, accel: h.accel,
+          followers: acc.followers, snap: { t: now, r, v: h.vRecent }, vRecent: h.vRecent, accel: h.accel,
         };
       }
     } catch (e) {
