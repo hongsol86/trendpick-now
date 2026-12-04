@@ -67,3 +67,28 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # GitHub의 예약 실행(cron)이 늦거나 빠지는 경우가 많아서, 실행이 끝나면 다음 15분 정각까지 기다렸다가
+  # 스스로 다음 실행을 시작한다. 동시에 여러 줄기가 생기면 가장 최근 것만 이어진다.
+  next:
+    needs: collect
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+    steps:
+      - name: 다음 15분 정각까지 대기
+        run: |
+          now=$(date +%s); wait=$(( 900 - now % 900 ))
+          [ $wait -lt 120 ] && wait=$(( wait + 900 ))
+          echo "waiting ${wait}s"; sleep $wait
+      - name: 다음 실행 시작
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          me_created=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .created_at)
+          newer=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.status != \"completed\") | select(.created_at > \"$me_created\")] | length")
+          if [ "$newer" -gt 0 ]; then echo "a newer run exists — not chaining"; exit 0; fi
+          gh workflow run collect.yml --repo ${{ github.repository }} --ref main
