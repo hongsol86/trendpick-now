@@ -51,7 +51,8 @@ jobs:
       - name: 웹 설정 파일 만들기
         env:
           YT_BROWSER_KEY: ${{ secrets.YT_BROWSER_KEY }}
-        run: echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}' };" > site/config.js
+        run: |
+          echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}' };" > site/config.js
 
       - name: 상태 저장
         if: always()
