@@ -1,4 +1,4 @@
-import { FRESH_HOURS, FRESH_HALF_LIFE_H } from './config.mjs';
+import { FRESH_HOURS, FRESH_HALF_LIFE_H, VELOCITY_TAU_H } from './config.mjs';
 
 const HOUR = 3600e3;
 
@@ -28,8 +28,8 @@ export function hype({ platform, reaction, prev, now, publishedAt, followers }) 
   let vRecent = vLife;
   if (prev && now - prev.t >= 5 * 60e3 && prev.t > publishedAt) {
     vRecent = Math.max(0, reaction - prev.r) / ((now - prev.t) / HOUR);
-    // 유튜브·인스타 집계가 몰려서 갱신되는 탓에 15분 단위 값이 들쭉날쭉하다. 직전 값과 반씩 섞어 완만하게 한다.
-    if (prev.v != null) vRecent = 0.5 * vRecent + 0.5 * prev.v;
+    // 15분 단위 값은 집계가 몰려서 들쭉날쭉하다. 최근 몇 시간의 흐름으로 평균 낸다.
+    if (prev.v != null) vRecent = ema(prev.v, vRecent, (now - prev.t) / HOUR, VELOCITY_TAU_H);
   }
   const accel = vLife > 0 ? clamp(vRecent / vLife, 0.3, 4) : 1;
   const fresh = freshness(platform, ageH);
@@ -43,3 +43,9 @@ export function freshness(platform, ageH) {
 }
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// 시간 간격을 반영한 지수 이동 평균. dtH가 tauH만큼 지나면 새 값 쪽으로 약 63% 다가간다.
+export function ema(prev, next, dtH, tauH) {
+  const w = 1 - Math.exp(-dtH / tauH);
+  return prev + w * (next - prev);
+}
