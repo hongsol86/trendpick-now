@@ -29,12 +29,12 @@ $('back').href = listUrl;
     return;
   }
   const country = COUNTRIES.find((v) => v.code === c);
-  document.title = `${x.title || x.author} · ${country.name} ${PLATFORMS[p]} ${per ? PER_NAME[per] + ' ' : ''}${x.rank}위 · 트렌드픽 나우`;
+  document.title = `${x.title || '게시물'} · ${country.name} ${PLATFORMS[p]} ${per ? PER_NAME[per] + ' ' : ''}${x.rank}위 · 트렌드픽 나우`;
   const h = hist[`${p}:${x.id}`] || [];
   const stats =
     p === 'yt'
-      ? [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], ['구독자', x.subs]]
-      : [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], ['팔로워', x.followers]];
+      ? [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], [`${per ? PER_NAME[per] : '최근 3시간'} 증가`, x.gain]]
+      : [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], [`${per ? PER_NAME[per] : '최근 3시간'} 증가`, x.gain]];
 
   $('content').innerHTML = `
     <a class="hero" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${p === 'yt' ? '유튜브에서 재생' : '인스타그램에서 보기'}">
@@ -42,7 +42,7 @@ $('back').href = listUrl;
       <span class="play ${p}"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
     </a>
     <h1>${esc(x.title) || '(내용 없음)'}</h1>
-    <div class="sub">${esc(x.author)} · ${ago(x.publishedAt)} 게시 · ${country.flag} ${country.name} ${PLATFORMS[p]} ${x.cat}</div>
+    <div class="sub">${ago(x.publishedAt)} 게시 · ${country.flag} ${country.name} ${PLATFORMS[p]} ${x.cat}</div>
     <div class="stats" style="grid-template-columns:repeat(3,1fr)">
       <div class="stat"><div class="v">${x.rank}위</div><div class="l">${per ? PER_NAME[per] : '실시간'} ${deltaHTML(x.delta, x.isNew)}</div></div>
       ${stats.slice(0, 2).map(([l, v]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('')}

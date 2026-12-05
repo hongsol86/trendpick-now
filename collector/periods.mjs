@@ -27,8 +27,17 @@ export function periodInfo(cc, per, now) {
   return { key: `${ws.getUTCFullYear()}-${ws.getUTCMonth() + 1}-${ws.getUTCDate()}w`, start: todayStart - dow * 86400e3 };
 }
 
-// 게시물 하나의 현재 반응량을 기간 저장소에 반영한다.
+export const LIVE_H = 3; // 실시간 = 최근 3시간 조회수 증가량
+const H = 3600e3;
+
+// 게시물 하나의 현재 조회수를 기간·실시간 저장소에 반영한다.
 export function observe(state, cc, p, item, reaction, now) {
+  const live = ((state.live ||= {})[`${cc}:${p}`] ||= {});
+  const e0 = (live[item.id] ||= { s: [] });
+  e0.m = item;
+  e0.s.push([now, reaction]);
+  // 3시간 전 기준점 하나만 남기고 그보다 오래된 기록은 버린다
+  while (e0.s.length > 1 && e0.s[1][0] <= now - LIVE_H * H) e0.s.shift();
   for (const per of PERIODS) {
     const { key, start } = periodInfo(cc, per, now);
     const sk = `${cc}:${p}:${per}`;
@@ -59,4 +68,25 @@ export function periodItems(state, cc, p, per) {
     const gain = e.r - e.b;
     return { ...e.m, raw: gain, gain };
   });
+}
+
+// 실시간 순위용 목록. raw = 최근 3시간 동안 늘어난 조회수
+export function liveItems(state, cc, p, now) {
+  const live = state.live?.[`${cc}:${p}`] || {};
+  const out = [];
+  for (const [id, e] of Object.entries(live)) {
+    const last = e.s[e.s.length - 1];
+    if (now - last[0] > LIVE_H * H) { delete live[id]; continue; } // 3시간 넘게 못 본 게시물
+    const from = now - LIVE_H * H;
+    let base;
+    if (e.m.publishedAt >= from) base = 0; // 3시간 안에 올라온 게시물은 전부
+    else if (e.s[0][0] <= from && e.s.length > 1) {
+      // 3시간 전 시점 값을 앞뒤 기록으로 보간
+      const [a, b] = [e.s[0], e.s[1]];
+      base = b[0] > a[0] ? a[1] + ((from - a[0]) / (b[0] - a[0])) * (b[1] - a[1]) : a[1];
+    } else base = e.s[0][1]; // 처음 본 지 3시간이 안 됐으면 처음 본 값부터
+    const gain = Math.max(0, Math.round(last[1] - base));
+    out.push({ ...e.m, raw: gain, gain });
+  }
+  return out;
 }

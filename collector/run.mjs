@@ -11,7 +11,7 @@ import {
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
-import { PERIODS, observe, periodItems } from './periods.mjs';
+import { PERIODS, observe, periodItems, liveItems } from './periods.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.STATE_FILE || path.join(ROOT, 'state/state.json');
@@ -23,6 +23,8 @@ const now = Date.now();
 
 const state = loadState();
 // 2026-12-05: 앱 차단 때 계정별 실패로 잘못 막아 둔 것을 한 번 풀어 준다
+// 2026-12-05: 순위 기준을 조회수로 바꾸면서 예전(반응 합산) 기간 기록을 초기화한다
+if (!state.viewsOnly20261205) { state.periods = {}; state.ranks = {}; state.viewsOnly20261205 = true; }
 if (!state.unblock20261205) {
   for (const st of Object.values(state.igAccounts)) { delete st.blockedUntil; st.fails = 0; }
   state.unblock20261205 = true;
@@ -93,7 +95,7 @@ if (process.env.YT_API_KEY) {
       nextMap[v.id] = { t: now, r, v: h.vRecent };
       if (v.views >= MIN_VIEWS_YT) {
         const { channelId, thumbLarge, ...m } = v;
-        observe(state, cc, 'yt', { ...m, thumbLarge, subs: state.ytSubs[v.channelId]?.n ?? null }, r, now);
+        observe(state, cc, 'yt', { ...m, thumbLarge, subs: state.ytSubs[v.channelId]?.n ?? null }, v.views, now);
       }
       const ageH = (now - v.publishedAt) / HOUR;
       if (v.views < MIN_VIEWS_YT || ageH > MAX_AGE_H.yt) continue;
@@ -137,7 +139,9 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
       st.hot = acc.posts.some((p) => now - p.publishedAt < 48 * HOUR);
       for (const p of acc.posts) {
         const r = reactionIG(p);
-        observe(state, a.cc, 'ig', { ...p, cat: a.cat, author: acc.name, username: acc.username, followers: acc.followers }, r, now);
+        // 순위는 조회수만 쓴다. 조회수가 없는 사진·캐러셀 게시물은 순위에서 뺀다.
+        if (p.views != null)
+          observe(state, a.cc, 'ig', { ...p, cat: a.cat, author: acc.name, username: acc.username, followers: acc.followers }, p.views, now);
         if (now - p.publishedAt > MAX_AGE_H.ig * HOUR) continue;
         const old = state.igPosts[p.id];
         const h = hype({
@@ -213,7 +217,8 @@ function rank(items, key) {
 const periodOut = {};
 for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
-    const list = rank(out[cc][p], `${cc}:${p}`);
+    // 실시간 = 최근 3시간 조회수 증가량 순 (예전 하이프 점수 대신)
+    const list = rank(liveItems(state, cc, p, now), `${cc}:${p}`);
     for (const x of list) {
       const k = `${cc}:${p}:${x.id}`;
       (state.hist[k] ||= []).push([Math.round(now / 1000), x.score, x.rank]);
