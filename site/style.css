@@ -162,5 +162,22 @@ footer.foot a { text-decoration: underline; }
 }
 .more small { color: var(--muted); font-weight: 600; font-size: 12px; }
 .end { text-align: center; color: var(--muted); font-size: 12px; margin: 10px 0 0; }
-.ad-infeed:empty { display: none; }
+.ad-banner:empty { display: none; }
+.ad-banner { margin: 4px 0 12px; min-height: 90px; }
 li[id^='r'] { scroll-margin-top: 140px; }
+
+.periods { display: flex; gap: 6px; padding: 10px 16px 0; }
+.periods button {
+  flex: 1; padding: 7px 0; border-radius: 10px; background: var(--chip);
+  font-size: 13px; font-weight: 700; color: var(--muted);
+}
+.periods button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.hero { position: relative; display: block; }
+.play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 68px; height: 68px; border-radius: 50%; background: rgba(0, 0, 0, 0.6);
+  display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+}
+.play.yt { background: rgba(255, 0, 51, 0.92); width: 72px; height: 50px; border-radius: 14px; }
+.play svg { margin-left: 4px; }
+.hero:active .play { transform: translate(-50%, -50%) scale(0.94); }

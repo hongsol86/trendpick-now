@@ -11,6 +11,7 @@ import {
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
+import { PERIODS, observe, periodItems } from './periods.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.STATE_FILE || path.join(ROOT, 'state/state.json');
@@ -85,6 +86,10 @@ if (process.env.YT_API_KEY) {
         publishedAt: v.publishedAt, followers: state.ytSubs[v.channelId]?.n,
       });
       nextMap[v.id] = { t: now, r, v: h.vRecent };
+      if (v.views >= MIN_VIEWS_YT) {
+        const { channelId, thumbLarge, ...m } = v;
+        observe(state, cc, 'yt', { ...m, thumbLarge, subs: state.ytSubs[v.channelId]?.n ?? null }, r, now);
+      }
       const ageH = (now - v.publishedAt) / HOUR;
       if (v.views < MIN_VIEWS_YT || ageH > MAX_AGE_H.yt) continue;
       out[cc].yt.push({ ...v, subs: state.ytSubs[v.channelId]?.n ?? null, raw: h.raw });
@@ -126,9 +131,10 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
       st.followers = acc.followers;
       st.hot = acc.posts.some((p) => now - p.publishedAt < 48 * HOUR);
       for (const p of acc.posts) {
+        const r = reactionIG(p);
+        observe(state, a.cc, 'ig', { ...p, cat: a.cat, author: acc.name, username: acc.username, followers: acc.followers }, r, now);
         if (now - p.publishedAt > MAX_AGE_H.ig * HOUR) continue;
         const old = state.igPosts[p.id];
-        const r = reactionIG(p);
         const h = hype({
           platform: 'ig', reaction: r, prev: old?.snap, now,
           publishedAt: p.publishedAt, followers: acc.followers,
@@ -169,39 +175,48 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
 }
 
 // ---------- 순위·변동·추이 ----------
+// items의 raw(점수)로 전체 TOP_N, 카테고리별 CAT_TOP_N 순위와 직전 대비 변동을 매긴다.
+function rank(items, key) {
+  const full = items.filter((x) => x.raw > 0).sort((a, b) => b.raw - a.raw);
+  const max = full[0]?.raw || 1;
+  const prevAll = state.ranks[`${key}:all`];
+  const hadPrev = !!prevAll && Object.keys(prevAll).length > 0;
+  full.forEach((x, i) => {
+    x.score = Math.max(1, Math.round((100 * x.raw) / max));
+    x.rank = i + 1;
+    const pr = prevAll?.[x.id];
+    x.delta = pr && x.rank <= TOP_N ? pr - x.rank : null;
+    x.isNew = x.rank <= TOP_N && hadPrev && !pr;
+  });
+  for (const cat of CATEGORIES) {
+    const prevCat = state.ranks[`${key}:${cat}`];
+    const inCat = full.filter((x) => x.cat === cat).slice(0, CAT_TOP_N);
+    inCat.forEach((x, i) => {
+      x.crank = i + 1;
+      const pr = prevCat?.[x.id];
+      x.cdelta = pr ? pr - x.crank : null;
+      x.cnew = !!prevCat && Object.keys(prevCat).length > 0 && !pr;
+    });
+    state.ranks[`${key}:${cat}`] = Object.fromEntries(inCat.map((x) => [x.id, x.crank]));
+  }
+  const list = full.filter((x) => x.rank <= TOP_N || x.crank);
+  state.ranks[`${key}:all`] = Object.fromEntries(list.filter((x) => x.rank <= TOP_N).map((x) => [x.id, x.rank]));
+  return list;
+}
+
+const periodOut = {};
 for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
-    // 전체 순위는 TOP_N까지, 카테고리 순위는 카테고리마다 CAT_TOP_N까지 내보낸다.
-    // (전체 상위권에 적은 카테고리도 카테고리 탭에서는 충분히 보이도록)
-    const full = out[cc][p].filter((x) => x.raw > 0).sort((a, b) => b.raw - a.raw);
-    const max = full[0]?.raw || 1;
-    const prevAll = state.ranks[`${cc}:${p}:all`];
-    full.forEach((x, i) => {
-      x.score = Math.max(1, Math.round((100 * x.raw) / max));
-      x.rank = i + 1;
-      const pr = prevAll?.[x.id];
-      x.delta = pr && x.rank <= TOP_N ? pr - x.rank : null;
-      x.isNew = x.rank <= TOP_N && !!prevAll && Object.keys(prevAll).length > 0 && !pr;
-    });
-    // 카테고리 안에서의 순위와 변동
-    for (const cat of CATEGORIES) {
-      const prevCat = state.ranks[`${cc}:${p}:${cat}`];
-      const inCat = full.filter((x) => x.cat === cat).slice(0, CAT_TOP_N);
-      inCat.forEach((x, i) => {
-        x.crank = i + 1;
-        const pr = prevCat?.[x.id];
-        x.cdelta = pr ? pr - x.crank : null;
-        x.cnew = !!prevCat && Object.keys(prevCat).length > 0 && !pr;
-      });
-      state.ranks[`${cc}:${p}:${cat}`] = Object.fromEntries(inCat.map((x) => [x.id, x.crank]));
-    }
-    const list = full.filter((x) => x.rank <= TOP_N || x.crank);
-    state.ranks[`${cc}:${p}:all`] = Object.fromEntries(list.filter((x) => x.rank <= TOP_N).map((x) => [x.id, x.rank]));
+    const list = rank(out[cc][p], `${cc}:${p}`);
     for (const x of list) {
       const k = `${cc}:${p}:${x.id}`;
       (state.hist[k] ||= []).push([Math.round(now / 1000), x.score, x.rank]);
     }
     out[cc][p] = list.map(({ raw, channelId, ...x }) => x);
+    for (const per of PERIODS) {
+      const pl = rank(periodItems(state, cc, p, per), `${cc}:${p}:${per}`);
+      ((periodOut[cc] ||= {})[per] ||= {})[p] = pl.map(({ raw, channelId, ...x }) => x);
+    }
   }
 }
 delete state.smooth; // 예전 점수 평균 기능의 흔적 정리
@@ -244,6 +259,10 @@ const meta = {
 };
 for (const cc of COUNTRIES) {
   writeJSON(path.join(OUT_DIR, `${cc}.json`), { updatedAt: now, ...out[cc] });
+  for (const per of PERIODS)
+    writeJSON(path.join(OUT_DIR, `${cc}-${per}.json`), {
+      updatedAt: now, since: state.periods[`${cc}:yt:${per}`]?.start ?? null, ...periodOut[cc]?.[per],
+    });
   const hist = {};
   for (const p of ['yt', 'ig'])
     for (const x of out[cc][p]) hist[`${p}:${x.id}`] = state.hist[`${cc}:${p}:${x.id}`];
@@ -263,7 +282,7 @@ console.log(
 );
 
 function loadState() {
-  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, ytComments: {}, ytPool: {} };
+  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, ytComments: {}, ytPool: {}, periods: {} };
   try {
     return { ...empty, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) };
   } catch {

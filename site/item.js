@@ -4,16 +4,19 @@ const q = new URLSearchParams(location.search);
 const c = COUNTRIES.some((x) => x.code === q.get('c')) ? q.get('c') : 'KR';
 const p = q.get('p') === 'ig' ? 'ig' : 'yt';
 const id = q.get('id');
+const per = ['day', 'week', 'month'].includes(q.get('per')) ? q.get('per') : null;
+const PER_NAME = { day: '오늘', week: '이번 주', month: '이번 달' };
 const $ = (i) => document.getElementById(i);
 
 $('share').innerHTML = SHARE_ICON;
 $('share').onclick = () => share(document.title);
-$('back').href = `./?c=${c}&p=${p}`;
+const listUrl = `./?c=${c}&p=${p}${per ? '&per=' + per : ''}`;
+$('back').href = listUrl;
 
 (async () => {
   let data, hist;
   try {
-    [data, hist] = await Promise.all([loadJSON(c), loadJSON(`hist-${c}`).catch(() => ({}))]);
+    [data, hist] = await Promise.all([loadJSON(per ? `${c}-${per}` : c), loadJSON(`hist-${c}`).catch(() => ({}))]);
   } catch {
     $('content').innerHTML = '<p class="empty">불러오지 못했어요.</p>';
     return;
@@ -22,11 +25,11 @@ $('back').href = `./?c=${c}&p=${p}`;
   $('updated').textContent = `${ago(data.updatedAt)} 갱신`;
   if (!x) {
     $('content').innerHTML = `<p class="empty">지금은 순위 밖으로 내려간 게시물이에요.</p>
-      <a class="btn ghost" href="./?c=${c}&p=${p}">현재 순위 보기</a>`;
+      <a class="btn ghost" href="${listUrl}">현재 순위 보기</a>`;
     return;
   }
   const country = COUNTRIES.find((v) => v.code === c);
-  document.title = `${x.title || x.author} · ${country.name} ${PLATFORMS[p]} ${x.rank}위 · 트렌드픽 나우`;
+  document.title = `${x.title || x.author} · ${country.name} ${PLATFORMS[p]} ${per ? PER_NAME[per] + ' ' : ''}${x.rank}위 · 트렌드픽 나우`;
   const h = hist[`${p}:${x.id}`] || [];
   const stats =
     p === 'yt'
@@ -34,19 +37,21 @@ $('back').href = `./?c=${c}&p=${p}`;
       : [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], ['팔로워', x.followers]];
 
   $('content').innerHTML = `
-    <div class="hero">${img(p === 'yt' ? x.thumbLarge || x.thumb : x.thumb, x.title)}</div>
+    <a class="hero" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${p === 'yt' ? '유튜브에서 재생' : '인스타그램에서 보기'}">
+      ${img(p === 'yt' ? x.thumbLarge || x.thumb : x.thumb, x.title)}
+      <span class="play ${p}"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+    </a>
     <h1>${esc(x.title) || '(내용 없음)'}</h1>
     <div class="sub">${esc(x.author)} · ${ago(x.publishedAt)} 게시 · ${country.flag} ${country.name} ${PLATFORMS[p]} ${x.cat}</div>
     <div class="stats" style="grid-template-columns:repeat(3,1fr)">
-      <div class="stat"><div class="v">${x.rank}위</div><div class="l">${deltaHTML(x.delta, x.isNew)}</div></div>
+      <div class="stat"><div class="v">${x.rank}위</div><div class="l">${per ? PER_NAME[per] : '실시간'} ${deltaHTML(x.delta, x.isNew)}</div></div>
       ${stats.slice(0, 2).map(([l, v]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('')}
     </div>
     <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:-6px">
       ${stats.slice(2).map(([l, v]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('')}
     </div>
-    <div class="panel"><h3>최근 24시간 순위</h3>${chart(h, 2, true)}</div>
-    <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${p === 'yt' ? '유튜브에서 보기' : '인스타그램에서 보기'}</a>
-    <a class="btn ghost" href="./?c=${c}&p=${p}">${country.name} ${PLATFORMS[p]} 순위 전체 보기</a>
+    <div class="panel"><h3>최근 24시간 실시간 순위</h3>${chart(h, 2, true)}</div>
+    <a class="btn ghost" href="${listUrl}">${country.name} ${PLATFORMS[p]} 순위 전체 보기</a>
     ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : `<div class="panel"><h3>댓글 ${num(x.comments)}개</h3><p class="sub">인스타그램은 공식 API로 다른 계정의 댓글을 볼 수 없어요. 인스타그램에서 확인해 주세요.</p></div>`}`;
   if (p === 'yt') initComments(x.id, c);
 })();
