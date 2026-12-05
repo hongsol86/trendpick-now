@@ -34,7 +34,7 @@ $('back').href = listUrl;
   const stats =
     p === 'yt'
       ? [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], [`${per ? PER_NAME[per] : '최근 3시간'} 증가`, x.gain]]
-      : [['조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], [`${per ? PER_NAME[per] : '최근 3시간'} 증가`, x.gain]];
+      : [[x.est ? '추정 조회수' : '조회수', x.views], ['좋아요', x.likes], ['댓글', x.comments], [`${per ? PER_NAME[per] : '최근 3시간'} 증가`, x.gain]];
 
   $('content').innerHTML = `
     <a class="hero" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${p === 'yt' ? '유튜브에서 재생' : '인스타그램에서 보기'}">

@@ -19,6 +19,7 @@ const OUT_DIR = process.env.OUT_DIR || path.join(ROOT, 'site/data');
 const SEEDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'collector/ig-seeds.json'), 'utf8'));
 const BEAUTY = JSON.parse(fs.readFileSync(path.join(ROOT, 'collector/yt-beauty-channels.json'), 'utf8'));
 const HOUR = 3600e3;
+const IG_DEFAULT_RATIO = 15; // 릴스가 없는 계정의 조회수÷좋아요 기본값
 const now = Date.now();
 
 const state = loadState();
@@ -137,11 +138,16 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
       st.avatar = acc.avatar;
       st.followers = acc.followers;
       st.hot = acc.posts.some((p) => now - p.publishedAt < 48 * HOUR);
+      // 이 계정 릴스의 조회수÷좋아요 비율(중앙값). 조회수가 없는 사진·캐러셀은 좋아요×비율로 조회수를 추정한다.
+      const ratios = acc.posts.filter((x) => x.views != null && x.likes > 0).map((x) => x.views / x.likes).sort((x, y) => x - y);
+      if (ratios.length) st.ratio = ratios[Math.floor(ratios.length / 2)];
+      const ratio = st.ratio || IG_DEFAULT_RATIO;
       for (const p of acc.posts) {
         const r = reactionIG(p);
-        // 순위는 조회수만 쓴다. 조회수가 없는 사진·캐러셀 게시물은 순위에서 뺀다.
-        if (p.views != null)
-          observe(state, a.cc, 'ig', { ...p, cat: a.cat, author: acc.name, username: acc.username, followers: acc.followers }, p.views, now);
+        // 순위는 조회수만 쓴다. 사진·캐러셀은 추정 조회수(est)를 쓰고, 좋아요를 숨긴 게시물은 뺀다.
+        const views = p.views ?? (p.likes != null ? Math.round(p.likes * ratio) : null);
+        if (views != null)
+          observe(state, a.cc, 'ig', { ...p, views, est: p.views == null, cat: a.cat, author: acc.name, username: acc.username, followers: acc.followers }, views, now);
         if (now - p.publishedAt > MAX_AGE_H.ig * HOUR) continue;
         const old = state.igPosts[p.id];
         const h = hype({

@@ -69,7 +69,7 @@ function urlFor() {
 }
 
 const PER_NOTE = {
-  live: { yt: '최근 3시간 동안 조회수가 가장 많이 늘어난 영상 순위예요.', ig: '주요 계정의 릴스·영상 중 최근 3시간 동안 조회수가 가장 많이 늘어난 순위예요.' },
+  live: { yt: '최근 3시간 동안 조회수가 가장 많이 늘어난 영상 순위예요.', ig: '주요 계정 게시물 중 최근 3시간 동안 조회수가 가장 많이 늘어난 순위예요.' },
   day: '오늘 0시(현지 시각)부터 조회수가 가장 많이 늘어난 순위예요.',
   week: '이번 주 월요일 0시(현지 시각)부터 조회수가 가장 많이 늘어난 순위예요.',
   month: '이번 달 1일 0시(현지 시각)부터 조회수가 가장 많이 늘어난 순위예요.',
@@ -118,7 +118,7 @@ function renderList(p) {
       html += '<li class="ad-banner" aria-hidden="true"></li>';
     }
     const gain = x.gain != null ? ` · ${PER_LABEL[st.per]} +${num(x.gain)}` : '';
-    const meta = `${ago(x.publishedAt)} · 조회수 ${num(x.views)}${gain}`;
+    const meta = `${ago(x.publishedAt)} · ${x.est ? '추정 ' : ''}조회수 ${num(x.views)}${gain}`;
     html += `<li><a class="card" href="${link(p, x)}">
       <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
       <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>
