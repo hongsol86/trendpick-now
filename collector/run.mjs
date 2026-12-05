@@ -22,6 +22,11 @@ const HOUR = 3600e3;
 const now = Date.now();
 
 const state = loadState();
+// 2026-12-05: 앱 차단 때 계정별 실패로 잘못 막아 둔 것을 한 번 풀어 준다
+if (!state.unblock20261205) {
+  for (const st of Object.values(state.igAccounts)) { delete st.blockedUntil; st.fails = 0; }
+  state.unblock20261205 = true;
+}
 const out = Object.fromEntries(COUNTRIES.map((cc) => [cc, { yt: [], ig: [] }]));
 const errors = [];
 
@@ -145,7 +150,8 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
         };
       }
     } catch (e) {
-      if ([4, 17, 32, 613].includes(e.code)) {
+      if ([4, 17, 32, 613].includes(e.code) || e.subcode === 5258005) {
+        // 5258005: 앱 전체가 차단된 상태(계정 문제 아님)
         // 호출 한도 초과: 계정 탓이 아니므로 실패로 세지 않고 이번 실행의 인스타 조회를 멈춘다.
         console.warn(`[ig] rate limited — stopping for this run`);
         errors.push('ig rate limited');

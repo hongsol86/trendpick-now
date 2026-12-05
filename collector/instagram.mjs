@@ -27,6 +27,7 @@ export async function fetchAccount(username) {
   if (!r.ok || !j.business_discovery) {
     const err = new Error(`Instagram ${r.status}: ${j.error?.message || 'no data'}`);
     err.code = j.error?.code;
+    err.subcode = j.error?.error_subcode;
     throw err;
   }
   const b = j.business_discovery;
