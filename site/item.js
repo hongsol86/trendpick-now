@@ -34,7 +34,7 @@ $('back').href = listUrl;
       <a class="btn ghost" href="${listUrl}">현재 순위 보기</a>`;
     return;
   }
-  document.title = `${x.title || '게시물'} · 킬리차트`;
+  document.title = `${x.title || '게시물'} · Killi Chart`;
   const author = p === 'yt' ? x.author : x.author || x.username;
   const fan = p === 'yt' ? x.subs : x.followers;
   const views = x.views;
