@@ -231,3 +231,21 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .stack-cap { font-size: 11px; color: var(--muted); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
 .metrics.three { grid-template-columns: repeat(3, 1fr); }
+
+/* 광고 자리: 채워지기 전에는 공간을 차지하지 않는다. 버튼·썸네일과 충분히 떨어뜨린다. */
+.ad-banner, .ad-unit { list-style: none; }
+.ad-banner:empty, .ad-unit:empty { display: none; }
+.ad-banner { margin: 14px 0 22px; min-height: 100px; }
+.ad-unit { margin: 20px 0 22px; min-height: 100px; }
+.ad-label { display: block; font-size: 10px; color: var(--muted); margin: 0 2px 4px; }
+
+/* 홈 화면에 추가 안내 카드 */
+.a2hs {
+  display: flex; align-items: center; gap: 10px; margin: 0 12px 10px; padding: 10px 10px 10px 12px;
+  background: var(--card); border-radius: 14px; border: 1px solid var(--line);
+}
+.a2hs img { border-radius: 9px; flex: none; }
+.a2hs .t { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.a2hs .t b { font-size: 14px; color: var(--text); }
+.a2hs .go { background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; flex: none; }
+.a2hs .x { color: var(--muted); padding: 6px; font-size: 14px; flex: none; }

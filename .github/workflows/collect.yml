@@ -49,11 +49,21 @@ jobs:
         run: node collector/run.mjs
 
       # 상세 화면에서 댓글을 바로 불러올 브라우저용 키 (사이트 주소로만 쓸 수 있게 제한한 키)
+      # 웹 설정 파일: 브라우저용 유튜브 키 + AdSense (Settings > Secrets and variables > Actions > Variables 에 넣으면 켜진다)
+      #   ADSENSE_CLIENT       예) ca-pub-1234567890123456
+      #   ADSENSE_SLOT_FEED    순위 목록 25위마다 들어가는 광고 단위 ID
+      #   ADSENSE_SLOT_DETAIL  상세 화면 지표와 댓글 사이 광고 단위 ID
       - name: 웹 설정 파일 만들기
         env:
           YT_BROWSER_KEY: ${{ secrets.YT_BROWSER_KEY }}
+          ADSENSE_CLIENT: ${{ vars.ADSENSE_CLIENT }}
+          ADSENSE_SLOT_FEED: ${{ vars.ADSENSE_SLOT_FEED }}
+          ADSENSE_SLOT_DETAIL: ${{ vars.ADSENSE_SLOT_DETAIL }}
         run: |
-          echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}' };" > site/config.js
+          echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}', adClient: '${ADSENSE_CLIENT}', adSlotFeed: '${ADSENSE_SLOT_FEED}', adSlotDetail: '${ADSENSE_SLOT_DETAIL}' };" > site/config.js
+          if [ -n "$ADSENSE_CLIENT" ]; then
+            echo "google.com, ${ADSENSE_CLIENT#ca-}, DIRECT, f08c47fec0942fa0" > site/ads.txt
+          fi
 
       - name: 상태 저장
         if: always()

@@ -94,6 +94,7 @@ function render() {
     return;
   }
   $('content').innerHTML = renderList(st.p);
+  window.KilliAds?.fill();
 }
 
 function pick(p) {
@@ -114,8 +115,8 @@ function renderList(p) {
   let html = '<ol class="list">';
   items.forEach((x, i) => {
     if (i > 0 && i % AD_EVERY === 0) {
-      // 25위마다 배너 광고 자리 (AdSense 승인 후 광고 코드를 넣는다)
-      html += '<li class="ad-banner" aria-hidden="true"></li>';
+      // 25위마다 인피드 광고 (ads.js가 AdSense 승인 후 채운다. 비어 있으면 숨김)
+      html += '<li class="ad-banner" data-ad="feed"></li>';
     }
     // 채널명 · 업로드 시점 · 총 조회수 (기간별 증가분은 상세 화면에서)
     const author = p === 'yt' ? x.author : x.author || x.username;
