@@ -78,7 +78,7 @@ $('back').href = listUrl;
     ${x.est ? '<p class="sub wrap2" style="margin:-4px 2px 10px">사진·여러 장 게시물은 조회수가 공개되지 않아 좋아요 수로 추정했어요.</p>' : ''}
 
     <div class="metrics three">
-      <div class="m main"><div class="l">시간당 평균 조회수</div><div class="v">${num(Math.round(views / ageH))}</div></div>
+      <div class="m main"><div class="l">시간당 평균</div><div class="v">${num(Math.round(views / ageH))}</div></div>
       <div class="m"><div class="l">좋아요</div><div class="v">${num(x.likes)}</div></div>
       <div class="m"><div class="l">댓글</div><div class="v">${num(x.comments)}</div></div>
     </div>
