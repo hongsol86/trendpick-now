@@ -102,7 +102,7 @@ const ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 function heroIcon(p, x) {
   if (p === 'yt' || x.type === 'reel' || x.type === 'video') return `<span class="play ${p}">${PLAY_SVG}</span>`;
   const multi = x.type === 'carousel';
-  return `<span class="open-ig">${multi ? MULTI_SVG : PHOTO_SVG}<span>${multi ? '여러 장 보기' : '게시물 보기'}</span>${ARROW_SVG}</span>`;
+  return `<span class="open-ig">${multi ? MULTI_SVG : PHOTO_SVG}<span>게시물 보기</span>${ARROW_SVG}</span>`;
 }
 
 const TZ_NAME = { KR: '한국 시간', JP: '일본 시간', US: '미국 동부 시간' };
