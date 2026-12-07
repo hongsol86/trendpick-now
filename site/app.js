@@ -84,7 +84,7 @@ function render() {
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
   history.replaceState(null, '', urlFor());
-  document.title = `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · 트렌드픽 나우`;
+  document.title = `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · 킬리차트`;
 
   $('updated').textContent = data ? `${ago(data.updatedAt)} 갱신` : '';
   $('note').textContent = st.per === 'live' ? PER_NOTE.live[st.p] : PER_NOTE[st.per];

@@ -217,3 +217,17 @@ li[id^='r'] { scroll-margin-top: 140px; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 .hero:active .open-ig { transform: translateX(-50%) scale(0.96); }
+
+/* 상세: 썸네일 영상 길이, 시점별 증가 누적 막대 */
+.hero .dur {
+  position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, 0.78); color: #fff;
+  font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 5px; font-variant-numeric: tabular-nums;
+}
+.stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 14px 0 4px; background: var(--chip); gap: 2px; }
+.stack span { min-width: 3px; }
+.s1 { background: var(--accent); }
+.s2 { background: color-mix(in srgb, var(--accent) 55%, var(--card)); }
+.s3 { background: color-mix(in srgb, var(--accent) 25%, var(--card)); }
+.stack-cap { font-size: 11px; color: var(--muted); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.metrics.three { grid-template-columns: repeat(3, 1fr); }
