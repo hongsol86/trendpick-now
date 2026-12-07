@@ -227,7 +227,7 @@ for (const cc of COUNTRIES) {
     const list = rank(liveItems(state, cc, p, now), `${cc}:${p}`);
     for (const x of list) {
       const k = `${cc}:${p}:${x.id}`;
-      (state.hist[k] ||= []).push([Math.round(now / 1000), x.score, x.rank]);
+      (state.hist[k] ||= []).push([Math.round(now / 1000), x.score, x.rank, x.views ?? null]); // [시각, 점수, 순위, 조회수]
     }
     out[cc][p] = list.map(({ raw, channelId, ...x }) => x);
     for (const per of PERIODS) {

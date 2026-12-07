@@ -92,6 +92,7 @@ function toVideo(it) {
     likes: st.likeCount != null ? Number(st.likeCount) : null,
     comments: st.commentCount != null ? Number(st.commentCount) : null,
     short: dur > 0 && dur <= 180,
+    dur, // 영상 길이(초)
   };
 }
 

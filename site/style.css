@@ -181,3 +181,30 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .play.yt { background: rgba(255, 0, 51, 0.92); width: 72px; height: 50px; border-radius: 14px; }
 .play svg { margin-left: 4px; }
 .hero:active .play { transform: translate(-50%, -50%) scale(0.94); }
+
+/* 상세 화면: 채널명 · 숫자 지표 · 조회수 그래프 */
+.detail .sub .author { color: var(--text); font-weight: 700; }
+.kpi { background: var(--card); border-radius: 16px; padding: 16px; margin: 14px 0 12px; }
+.kpi .l { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kpi-main .v { font-size: 28px; font-weight: 900; letter-spacing: -0.6px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-gains { display: flex; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kpi-gains > div { flex: 1; min-width: 0; }
+.kpi-gains > div + div { padding-left: 12px; border-left: 1px solid var(--line); margin-left: 12px; }
+.kpi-gains .g { font-size: 18px; font-weight: 800; color: var(--up); margin-top: 2px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.metrics .m { background: var(--card); border-radius: 12px; padding: 12px 14px; }
+.metrics .l { font-size: 12px; color: var(--muted); font-weight: 600; }
+.metrics .v { font-size: 18px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.metrics .s { font-size: 11px; color: var(--muted); }
+.panel h3 small { font-weight: 500; margin-left: 4px; }
+.chart-wrap { position: relative; }
+.chart-wrap .chart { height: 120px; }
+.chart .grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 3 3; }
+.chart-wrap .dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.y-lab { position: absolute; left: 0; font-size: 10px; color: var(--muted); background: var(--card); padding: 0 4px 0 0; z-index: 1; }
+.y-lab.top { top: 0; } .y-lab.bot { bottom: 0; }
+.x-lab { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin: 4px 0 6px; }
+.bars { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; height: 100px; align-items: end; }
+.bar-col { height: 100%; display: flex; align-items: flex-end; }
+.hbar { width: 100%; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.bar-col.best .hbar { background: var(--accent); }
