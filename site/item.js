@@ -43,9 +43,11 @@ $('back').href = listUrl;
   // 시점별 증가분: 최근 3시간 ⊂ 오늘 ⊂ 이번 주 (겹치는 구간이라 바깥 값보다 크지 않게 맞춘다)
   const gW = xWeek?.gain ?? null;
   const gD = xDay?.gain != null ? (gW != null ? Math.min(xDay.gain, gW) : xDay.gain) : null;
-  const g3 = xLive?.gain != null ? Math.min(xLive.gain, gD ?? gW ?? Infinity) : null;
+  // 실시간 목록에 없더라도 3시간 안에 올라온 게시물은 조회수 전체가 최근 3시간 증가다
+  const raw3 = xLive?.gain ?? (Date.now() - x.publishedAt <= 3 * 3600e3 ? views : null);
+  const g3 = raw3 != null ? Math.min(raw3, gD ?? gW ?? Infinity) : null;
   const gains = [
-    ['최근 3시간', xLive?.gain, 's1'],
+    ['최근 3시간', raw3, 's1'],
     ['오늘', xDay?.gain, 's2'],
     ['이번 주', xWeek?.gain, 's3'],
   ];
@@ -76,9 +78,9 @@ $('back').href = listUrl;
     ${x.est ? '<p class="sub wrap2" style="margin:-4px 2px 10px">사진·여러 장 게시물은 조회수가 공개되지 않아 좋아요 수로 추정했어요.</p>' : ''}
 
     <div class="metrics three">
+      <div class="m main"><div class="l">시간당 평균 조회수</div><div class="v">${num(Math.round(views / ageH))}</div></div>
       <div class="m"><div class="l">좋아요</div><div class="v">${num(x.likes)}</div></div>
       <div class="m"><div class="l">댓글</div><div class="v">${num(x.comments)}</div></div>
-      <div class="m"><div class="l">시간당 평균</div><div class="v">${num(Math.round(views / ageH))}</div></div>
     </div>
 
     ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : `<div class="panel"><h3>댓글 ${num(x.comments)}개</h3><p class="sub">인스타그램은 공식 API로 다른 계정의 댓글을 볼 수 없어요. 인스타그램에서 확인해 주세요.</p></div>`}`;
@@ -94,11 +96,13 @@ function stackBar(views, g3, gD, gW) {
     ['s2', Math.max(0, (gD ?? g3 ?? 0) - (g3 ?? 0))],
     ['s3', Math.max(0, total - (gD ?? g3 ?? 0))],
   ].filter(([, v]) => v > 0);
-  const todayShare = gW && gD != null ? Math.round((gD / gW) * 100) : null;
+  const s3 = total && g3 != null ? Math.round((g3 / total) * 100) : null;
+  const sD = total && gD != null ? Math.round((gD / total) * 100) : null;
+  const cap = s3 != null && sD != null ? `이번 주 증가분 중 최근 3시간 ${s3}% · 오늘 ${sD}%` : sD != null ? `이번 주 증가분 중 오늘 ${sD}%` : null;
   return `<div class="stack" role="img" aria-label="이번 주 증가 중 오늘과 최근 3시간 비중">
       ${segs.map(([s, v]) => `<span class="${s}" style="flex:${v}"></span>`).join('')}
     </div>
-    ${todayShare != null ? `<div class="stack-cap">이번 주에 늘어난 조회수 중 ${todayShare}%가 오늘 늘었어요</div>` : ''}`;
+    ${cap ? `<div class="stack-cap">${cap}</div>` : ''}`;
 }
 
 // 썸네일 위 아이콘: 영상(유튜브·릴스)은 재생 버튼, 인스타 사진·여러 장은 "보러 가기" 버튼

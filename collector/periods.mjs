@@ -84,7 +84,14 @@ export function liveItems(state, cc, p, now) {
       // 3시간 전 시점 값을 앞뒤 기록으로 보간
       const [a, b] = [e.s[0], e.s[1]];
       base = b[0] > a[0] ? a[1] + ((from - a[0]) / (b[0] - a[0])) * (b[1] - a[1]) : a[1];
-    } else base = e.s[0][1]; // 처음 본 지 3시간이 안 됐으면 처음 본 값부터
+    } else {
+      // 처음 본 지 3시간이 안 됐으면: 게시 시점(조회수 0)과 처음 본 시점을 선으로 이어 3시간 전 값을 추정한다.
+      // (게시 직후 들어온 영상의 최근 3시간 증가가 0으로 잡혀 실시간 순위에서 빠지던 문제)
+      const [t0, v0] = e.s[0];
+      const pub = e.m.publishedAt;
+      base = t0 > pub ? v0 * Math.max(0, (from - pub) / (t0 - pub)) : v0;
+      base = Math.min(base, v0);
+    }
     const gain = Math.max(0, Math.round(last[1] - base));
     out.push({ ...e.m, raw: gain, gain });
   }
