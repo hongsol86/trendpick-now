@@ -67,7 +67,7 @@ const TZ = { KR: 'Asia/Seoul', JP: 'Asia/Tokyo', US: 'America/New_York' };
   $('content').innerHTML = `
     <a class="hero" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${p === 'yt' ? '유튜브에서 재생' : '인스타그램에서 보기'}">
       ${img(p === 'yt' ? x.thumbLarge || x.thumb : x.thumb, x.title)}
-      <span class="play ${p}"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+      ${heroIcon(p, x)}
     </a>
     <h1>${esc(x.title) || '(내용 없음)'}</h1>
     <div class="sub">${ago(x.publishedAt)} 게시${author ? ` · <b class="author">${esc(author)}</b>` : ''}</div>
@@ -93,6 +93,17 @@ const TZ = { KR: 'Asia/Seoul', JP: 'Asia/Tokyo', US: 'America/New_York' };
     ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : `<div class="panel"><h3>댓글 ${num(x.comments)}개</h3><p class="sub">인스타그램은 공식 API로 다른 계정의 댓글을 볼 수 없어요. 인스타그램에서 확인해 주세요.</p></div>`}`;
   if (p === 'yt') initComments(x.id, c);
 })();
+
+// 썸네일 위 아이콘: 영상(유튜브·릴스)은 재생 버튼, 인스타 사진·여러 장은 "보러 가기" 버튼
+const PLAY_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const PHOTO_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>';
+const MULTI_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="3"/><path d="M17 3H6a3 3 0 0 0-3 3v11"/></svg>';
+const ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+function heroIcon(p, x) {
+  if (p === 'yt' || x.type === 'reel' || x.type === 'video') return `<span class="play ${p}">${PLAY_SVG}</span>`;
+  const multi = x.type === 'carousel';
+  return `<span class="open-ig">${multi ? MULTI_SVG : PHOTO_SVG}<span>${multi ? '여러 장 보기' : '게시물 보기'}</span>${ARROW_SVG}</span>`;
+}
 
 const TZ_NAME = { KR: '한국 시간', JP: '일본 시간', US: '미국 동부 시간' };
 const full = (n) => (n == null ? '–' : Math.round(n).toLocaleString('ko-KR') + '회');
