@@ -118,9 +118,13 @@ function renderList(p) {
       // 25위마다 인피드 광고 (ads.js가 AdSense 승인 후 채운다. 비어 있으면 숨김)
       html += '<li class="ad-banner" data-ad="feed"></li>';
     }
-    // 채널명 · 업로드 시점 · 총 조회수 (기간별 증가분은 상세 화면에서)
+    // 채널명 · 업로드 시점 · 순위 기준 숫자
+    // 실시간 탭은 총 조회수, 오늘·이번 주·이번 달 탭은 순위 기준인 그 기간 증가분을 보여준다
     const author = p === 'yt' ? x.author : x.author || x.username;
-    const meta = [author && esc(author), ago(x.publishedAt), `${x.est ? '추정 ' : ''}조회수 ${num(x.views)}`].filter(Boolean).join(' · ');
+    const figure = st.per === 'live'
+      ? `${x.est ? '추정 ' : ''}조회수 ${num(x.views)}`
+      : `<b class="gain">${PER_GAIN[st.per]} +${num(x.gain)}</b>`;
+    const meta = [author && esc(author), ago(x.publishedAt), figure].filter(Boolean).join(' · ');
     html += `<li><a class="card" href="${link(p, x)}">
       <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
       <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>
@@ -131,6 +135,8 @@ function renderList(p) {
   return html;
 }
 
+
+const PER_GAIN = { day: '오늘', week: '이번 주', month: '이번 달' };
 
 function scrollTo0() {
   window.scrollTo(0, 0);

@@ -249,3 +249,5 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .a2hs .t b { font-size: 14px; color: var(--text); }
 .a2hs .go { background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; flex: none; }
 .a2hs .x { color: var(--muted); padding: 6px; font-size: 14px; flex: none; }
+
+.sub .gain { color: var(--up); font-weight: 700; }
