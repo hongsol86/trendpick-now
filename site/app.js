@@ -117,8 +117,9 @@ function renderList(p) {
       // 25위마다 배너 광고 자리 (AdSense 승인 후 광고 코드를 넣는다)
       html += '<li class="ad-banner" aria-hidden="true"></li>';
     }
-    const gain = x.gain != null ? ` · ${PER_LABEL[st.per]} +${num(x.gain)}` : '';
-    const meta = `${ago(x.publishedAt)} · ${x.est ? '추정 ' : ''}조회수 ${num(x.views)}${gain}`;
+    // 채널명 · 업로드 시점 · 총 조회수 (기간별 증가분은 상세 화면에서)
+    const author = p === 'yt' ? x.author : x.author || x.username;
+    const meta = [author && esc(author), ago(x.publishedAt), `${x.est ? '추정 ' : ''}조회수 ${num(x.views)}`].filter(Boolean).join(' · ');
     html += `<li><a class="card" href="${link(p, x)}">
       <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
       <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>
@@ -129,7 +130,6 @@ function renderList(p) {
   return html;
 }
 
-const PER_LABEL = { live: '3시간', day: '오늘', week: '이번 주', month: '이번 달' };
 
 function scrollTo0() {
   window.scrollTo(0, 0);
