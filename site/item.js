@@ -83,10 +83,12 @@ $('back').href = listUrl;
       <div class="m"><div class="l">댓글</div><div class="v">${num(x.comments)}</div></div>
     </div>
 
+    <div id="a2hs"></div>
     <div class="ad-unit" data-ad="detail"></div>
 
     ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : `<div class="panel"><h3>댓글 ${num(x.comments)}개</h3><p class="sub">인스타그램은 공식 API로 다른 계정의 댓글을 볼 수 없어요. 인스타그램에서 확인해 주세요.</p></div>`}`;
   if (p === 'yt') initComments(x.id, c);
+  window.KilliA2HS?.mount(document.getElementById('a2hs'));
   window.KilliAds?.fill();
 })();
 
