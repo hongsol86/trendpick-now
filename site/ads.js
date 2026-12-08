@@ -14,7 +14,7 @@
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
     });
   };
-  if (client) {
+  if (client && !document.querySelector('script[src*="adsbygoogle.js"]')) {
     const s = document.createElement('script');
     s.async = true;
     s.crossOrigin = 'anonymous';
