@@ -1,3 +1,4 @@
+import { belongsTo } from './discover.mjs';
 // '핫한 계정·채널': 최근 7일 동안 팔로워(구독자)가 가장 많이 늘어난 순.
 // - 인스타그램: 추적 중인 계정을 조회할 때마다 팔로워 수 기록
 // - 유튜브: 차트에 오른 영상의 채널 구독자 수를 6시간마다 기록
@@ -61,12 +62,12 @@ function growth(h, now) {
   return { latest, span, gain, pct: latest - gain > 0 ? gain / (latest - gain) : 0 };
 }
 
-// 유튜브: 최근 7일 안에 이 나라 차트에 오른 영상의 채널들. 구독자 비공개 채널은 뺀다.
+// 유튜브: 이 나라 채널(채널이 밝힌 국가·언어, 없으면 이 나라 검색·차트에서 발견). 구독자 비공개 채널은 뺀다.
 export function hotChannels(state, cc, now) {
   const list = [];
   let maxSpan = 0;
   for (const [id, s] of Object.entries(state.ytSubs || {})) {
-    if (!s.fh?.length || !s.n || !s.seen?.[cc] || now - s.seen[cc] > WINDOW) continue;
+    if (!s.fh?.length || !s.n || !belongsTo(s, cc, now, WINDOW)) continue;
     const g = growth(s.fh, now);
     maxSpan = Math.max(maxSpan, g.span);
     list.push({

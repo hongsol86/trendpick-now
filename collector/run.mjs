@@ -11,6 +11,7 @@ import {
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { recordFollowers, hotAccounts, hotChannels } from './growth.mjs';
+import { discoverChannels } from './discover.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
@@ -75,7 +76,15 @@ if (process.env.YT_API_KEY) {
     }
   }
 
-  // 구독자 수: 6시간마다 갱신 (채널 50개에 1유닛). '핫한 채널' 순위용으로 기록도 쌓는다.
+  // 채널 찾기: 나라별 구독자 순위용으로 검색해 모은다 (한 번에 1회, 하루 한도 안에서)
+  try {
+    await discoverChannels(state, now);
+  } catch (e) {
+    errors.push(`yt discover: ${e.message}`);
+  }
+
+  // 구독자 수 갱신 (채널 50개에 1유닛). 차트에 오른 채널은 6시간마다, 검색으로 모은 채널은 하루마다.
+  // '핫한 채널' 순위용으로 기록도 쌓는다.
   const stale = new Set();
   for (const [cc, vids] of Object.entries(ytByCountry))
     for (const v of vids) {
@@ -83,6 +92,12 @@ if (process.env.YT_API_KEY) {
       (s.seen ||= {})[cc] = now; // 이 나라 차트에 마지막으로 보인 시각
       if (!s.t || now - s.t > 6 * HOUR) stale.add(v.channelId);
     }
+  const pool = Object.entries(state.ytSubs)
+    .filter(([id, s]) => s.found && !stale.has(id) && (!s.t || now - s.t > 24 * HOUR))
+    .sort((a, b) => (a[1].t || 0) - (b[1].t || 0)) // 새로 찾은 채널, 오래된 채널부터
+    .slice(0, 50 * 12)
+    .map(([id]) => id);
+  for (const id of pool) stale.add(id);
   try {
     const subs = await fetchSubscribers([...stale].slice(0, 50 * 40));
     for (const [id, c] of Object.entries(subs)) {
@@ -93,10 +108,13 @@ if (process.env.YT_API_KEY) {
   } catch (e) {
     errors.push(`yt subs: ${e.message}`);
   }
-  // 8일 넘게 어느 나라 차트에도 안 보인 채널은 지운다
+  // 지우기: 검색으로 모은 채널은 구독자 1만 미만이거나 없어진 채널만, 차트로만 들어온 채널은 8일 동안 안 보이면
   for (const [id, s] of Object.entries(state.ytSubs)) {
-    const last = Math.max(0, ...Object.values(s.seen || {}), s.t || 0);
-    if (now - last > 8 * 24 * HOUR) delete state.ytSubs[id];
+    const chartLast = Math.max(0, ...Object.values(s.seen || {}));
+    const chartRecent = now - chartLast <= 8 * 24 * HOUR;
+    if (s.found) {
+      if (s.t && !chartRecent && (s.n || 0) < 10000) delete state.ytSubs[id];
+    } else if (!chartRecent && now - (s.t || 0) > 8 * 24 * HOUR) delete state.ytSubs[id];
   }
 
   for (const [cc, vids] of Object.entries(ytByCountry)) {

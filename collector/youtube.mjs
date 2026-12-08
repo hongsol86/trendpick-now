@@ -75,6 +75,8 @@ export async function fetchSubscribers(channelIds) {
         name: c.snippet?.title || '',
         avatar: (th.medium || th.default || {}).url || null,
         handle: c.snippet?.customUrl || null,
+        country: c.snippet?.country || null,
+        lang: c.snippet?.defaultLanguage || null,
       };
     }
     for (const id of ids) if (!(id in out)) out[id] = { n: 0 };
@@ -133,3 +135,12 @@ export async function fetchComments(videoId, n = 10) {
   }
 }
 
+
+// 채널 검색 (100유닛, 최대 50개): 나라·언어를 지정해 채널 ID만 받는다
+export async function searchChannels(cc, lang, q, order, pageToken) {
+  const params = { part: 'id', type: 'channel', regionCode: cc, relevanceLanguage: lang, order, maxResults: 50 };
+  if (q) params.q = q;
+  if (pageToken) params.pageToken = pageToken;
+  const j = await call('search', params, 100);
+  return { ids: (j.items || []).map((it) => it.id?.channelId).filter(Boolean), next: j.nextPageToken || '' };
+}
