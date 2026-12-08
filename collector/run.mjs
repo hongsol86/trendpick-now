@@ -8,6 +8,7 @@ import {
   COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, CAT_TOP_N, HISTORY_HOURS, CATEGORIES,
   YT_COMMENTS_TOP, YT_COMMENTS_PER_VIDEO, YT_COMMENTS_REFRESH_H, YT_POOL_CHECK_H,
 } from './config.mjs';
+import { updateKeywords } from './keywords.mjs';
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
@@ -256,6 +257,14 @@ if (process.env.YT_API_KEY && !process.env.YT_BROWSER_KEY) {
   for (const [id, c] of Object.entries(state.ytComments)) if (now - c.t > 24 * HOUR) delete state.ytComments[id];
 }
 
+// ---------- 지금 뜨는 검색어 + 검색어별 유튜브 영상 ----------
+let kwFiles = {};
+try {
+  kwFiles = await updateKeywords(state, COUNTRIES, now);
+} catch (e) {
+  errors.push(`keywords: ${e.message}`);
+}
+
 // ---------- 저장 ----------
 state.lastRun = now;
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -273,6 +282,7 @@ for (const cc of COUNTRIES) {
     writeJSON(path.join(OUT_DIR, `${cc}-${per}.json`), {
       updatedAt: now, since: now - WINDOWS[per], ...periodOut[cc]?.[per],
     });
+  if (kwFiles[cc]) writeJSON(path.join(OUT_DIR, `${cc}-keywords.json`), kwFiles[cc]);
   const comments = {};
   for (const x of out[cc].yt) if (state.ytComments[x.id]?.list?.length) comments[x.id] = state.ytComments[x.id].list;
   writeJSON(path.join(OUT_DIR, `comments-${cc}.json`), comments);

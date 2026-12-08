@@ -14,12 +14,13 @@ $('back').href = listUrl;
 
 
 (async () => {
-  let live, day, week;
+  let live, day, week, kwData;
   try {
-    [live, day, week] = await Promise.all([
+    [live, day, week, kwData] = await Promise.all([
       loadJSON(c),
       loadJSON(`${c}-day`).catch(() => ({})),
       loadJSON(`${c}-week`).catch(() => ({})),
+      q.get('kw') ? loadJSON(`${c}-keywords`).catch(() => ({})) : Promise.resolve(null),
     ]);
   } catch {
     $('content').innerHTML = '<p class="empty">불러오지 못했어요.</p>';
@@ -27,7 +28,9 @@ $('back').href = listUrl;
   }
   const find = (d) => (d?.[p] || []).find((v) => v.id === id);
   const xLive = find(live), xDay = find(day), xWeek = find(week);
-  const x = xWeek || xDay || xLive;
+  // 검색어 탭에서 들어온 영상은 순위 파일에 없을 수 있다 → 검색어 결과에서 찾는다
+  const xKw = kwData?.keywords?.flatMap((k) => k.items || []).find((v) => v.id === id) || null;
+  const x = xWeek || xDay || xLive || xKw;
   $('updated').textContent = `${ago(live.updatedAt)} 갱신`;
   if (!x) {
     $('content').innerHTML = `<p class="empty">지금은 순위 밖으로 내려간 게시물이에요.</p>

@@ -4,9 +4,9 @@ const API = 'https://www.googleapis.com/youtube/v3';
 let units = 0;
 export const ytUnits = () => units;
 
-async function call(path, params) {
+async function call(path, params, cost = 1) {
   const qs = new URLSearchParams({ ...params, key: process.env.YT_API_KEY });
-  units += 1;
+  units += cost;
   const r = await fetch(`${API}/${path}?${qs}`);
   const j = await r.json();
   if (!r.ok) throw new Error(`YouTube ${r.status}: ${j.error?.message || 'error'}`);
@@ -122,4 +122,14 @@ export async function fetchComments(videoId, n = 10) {
     if (/disabled|403|404/.test(e.message)) return [];
     throw e;
   }
+}
+
+// 검색어로 최근 영상 찾기 (search.list는 한 번에 100유닛). 조회수 순 최대 50개의 영상 ID를 돌려준다.
+export async function searchRecentVideoIds(cc, q, publishedAfter) {
+  const lang = { KR: 'ko', JP: 'ja', US: 'en' }[cc];
+  const j = await call('search', {
+    part: 'id', type: 'video', q, order: 'viewCount', maxResults: 50,
+    regionCode: cc, relevanceLanguage: lang, publishedAfter: new Date(publishedAfter).toISOString(),
+  }, 100);
+  return (j.items || []).map((it) => it.id?.videoId).filter(Boolean);
 }
