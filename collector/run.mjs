@@ -11,7 +11,7 @@ import {
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
-import { PERIODS, observe, periodItems, liveItems } from './periods.mjs';
+import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.STATE_FILE || path.join(ROOT, 'state/state.json');
@@ -30,6 +30,9 @@ if (!state.unblock20261205) {
   for (const st of Object.values(state.igAccounts)) { delete st.blockedUntil; st.fails = 0; }
   state.unblock20261205 = true;
 }
+// 2026-12-08: 기간을 달력 기준(오늘 0시·월요일·1일)에서 이동 구간(최근 24시간·7일·30일)으로 바꾼다
+migrateFromCalendarPeriods(state, now);
+delete state.hist; // 상세 화면 그래프를 없애면서 쓰지 않는 기록
 const out = Object.fromEntries(COUNTRIES.map((cc) => [cc, { yt: [], ig: [] }]));
 const errors = [];
 
@@ -225,18 +228,15 @@ for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
     // 실시간 = 최근 3시간 조회수 증가량 순 (예전 하이프 점수 대신)
     const list = rank(liveItems(state, cc, p, now), `${cc}:${p}`);
-    for (const x of list) {
-      const k = `${cc}:${p}:${x.id}`;
-      (state.hist[k] ||= []).push([Math.round(now / 1000), x.score, x.rank, x.views ?? null]); // [시각, 점수, 순위, 조회수]
-    }
     out[cc][p] = list.map(({ raw, channelId, ...x }) => x);
     for (const per of PERIODS) {
-      const pl = rank(periodItems(state, cc, p, per), `${cc}:${p}:${per}`);
+      const pl = rank(periodItems(state, cc, p, per, now), `${cc}:${p}:${per}`);
       ((periodOut[cc] ||= {})[per] ||= {})[p] = pl.map(({ raw, channelId, ...x }) => x);
     }
   }
 }
 delete state.smooth; // 예전 점수 평균 기능의 흔적 정리
+pruneLive(state, now);
 // ---------- 유튜브 인기 댓글 (상위 영상만, 몇 시간에 한 번) ----------
 // 웹에서 상세 화면을 열 때 바로 가져오는 브라우저용 키(YT_BROWSER_KEY)가 있으면 미리 모으지 않는다.
 if (process.env.YT_API_KEY && !process.env.YT_BROWSER_KEY) {
@@ -256,13 +256,6 @@ if (process.env.YT_API_KEY && !process.env.YT_BROWSER_KEY) {
   for (const [id, c] of Object.entries(state.ytComments)) if (now - c.t > 24 * HOUR) delete state.ytComments[id];
 }
 
-const cutoff = now / 1000 - HISTORY_HOURS * 3600;
-for (const [k, h] of Object.entries(state.hist)) {
-  const kept = h.filter((e) => e[0] >= cutoff);
-  if (kept.length) state.hist[k] = kept;
-  else delete state.hist[k];
-}
-
 // ---------- 저장 ----------
 state.lastRun = now;
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -278,12 +271,8 @@ for (const cc of COUNTRIES) {
   writeJSON(path.join(OUT_DIR, `${cc}.json`), { updatedAt: now, ...out[cc] });
   for (const per of PERIODS)
     writeJSON(path.join(OUT_DIR, `${cc}-${per}.json`), {
-      updatedAt: now, since: state.periods[`${cc}:yt:${per}`]?.start ?? null, ...periodOut[cc]?.[per],
+      updatedAt: now, since: now - WINDOWS[per], ...periodOut[cc]?.[per],
     });
-  const hist = {};
-  for (const p of ['yt', 'ig'])
-    for (const x of out[cc][p]) hist[`${p}:${x.id}`] = state.hist[`${cc}:${p}:${x.id}`];
-  writeJSON(path.join(OUT_DIR, `hist-${cc}.json`), hist);
   const comments = {};
   for (const x of out[cc].yt) if (state.ytComments[x.id]?.list?.length) comments[x.id] = state.ytComments[x.id].list;
   writeJSON(path.join(OUT_DIR, `comments-${cc}.json`), comments);
@@ -299,7 +288,7 @@ console.log(
 );
 
 function loadState() {
-  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, hist: {}, ytComments: {}, ytPool: {}, periods: {} };
+  const empty = { v: 1, ytPrev: {}, ytSubs: {}, igAccounts: {}, igPosts: {}, ranks: {}, ytComments: {}, ytPool: {}, periods: {} };
   try {
     return { ...empty, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) };
   } catch {
