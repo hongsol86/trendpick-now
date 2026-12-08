@@ -8,10 +8,9 @@ import {
   COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, CAT_TOP_N, HISTORY_HOURS, CATEGORIES,
   YT_COMMENTS_TOP, YT_COMMENTS_PER_VIDEO, YT_COMMENTS_REFRESH_H, YT_POOL_CHECK_H,
 } from './config.mjs';
-import { updateKeywords } from './keywords.mjs';
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
-import { recordFollowers, hotAccounts } from './igaccounts.mjs';
+import { recordFollowers, hotAccounts, hotChannels } from './growth.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
@@ -35,6 +34,7 @@ if (!state.unblock20261205) {
 // 2026-12-08: 기간을 달력 기준(오늘 0시·월요일·1일)에서 이동 구간(최근 24시간·7일·30일)으로 바꾼다
 migrateFromCalendarPeriods(state, now);
 delete state.hist; // 상세 화면 그래프를 없애면서 쓰지 않는 기록
+delete state.kw; // 검색어 탭을 없애면서 쓰지 않는 기록
 const out = Object.fromEntries(COUNTRIES.map((cc) => [cc, { yt: [], ig: [] }]));
 const errors = [];
 
@@ -75,18 +75,28 @@ if (process.env.YT_API_KEY) {
     }
   }
 
-  // 구독자 수: 하루 한 번만 갱신
+  // 구독자 수: 6시간마다 갱신 (채널 50개에 1유닛). '핫한 채널' 순위용으로 기록도 쌓는다.
   const stale = new Set();
-  for (const vids of Object.values(ytByCountry))
+  for (const [cc, vids] of Object.entries(ytByCountry))
     for (const v of vids) {
-      const s = state.ytSubs[v.channelId];
-      if (!s || now - s.t > 24 * HOUR) stale.add(v.channelId);
+      const s = (state.ytSubs[v.channelId] ||= {});
+      (s.seen ||= {})[cc] = now; // 이 나라 차트에 마지막으로 보인 시각
+      if (!s.t || now - s.t > 6 * HOUR) stale.add(v.channelId);
     }
   try {
     const subs = await fetchSubscribers([...stale].slice(0, 50 * 40));
-    for (const [id, n] of Object.entries(subs)) state.ytSubs[id] = { n, t: now };
+    for (const [id, c] of Object.entries(subs)) {
+      const s = (state.ytSubs[id] ||= {});
+      Object.assign(s, c, { t: now });
+      recordFollowers(s, c.n, now);
+    }
   } catch (e) {
     errors.push(`yt subs: ${e.message}`);
+  }
+  // 8일 넘게 어느 나라 차트에도 안 보인 채널은 지운다
+  for (const [id, s] of Object.entries(state.ytSubs)) {
+    const last = Math.max(0, ...Object.values(s.seen || {}), s.t || 0);
+    if (now - last > 8 * 24 * HOUR) delete state.ytSubs[id];
   }
 
   for (const [cc, vids] of Object.entries(ytByCountry)) {
@@ -259,14 +269,6 @@ if (process.env.YT_API_KEY && !process.env.YT_BROWSER_KEY) {
   for (const [id, c] of Object.entries(state.ytComments)) if (now - c.t > 24 * HOUR) delete state.ytComments[id];
 }
 
-// ---------- 지금 뜨는 검색어 + 검색어별 유튜브 영상 ----------
-let kwFiles = {};
-try {
-  kwFiles = await updateKeywords(state, COUNTRIES, now);
-} catch (e) {
-  errors.push(`keywords: ${e.message}`);
-}
-
 // ---------- 저장 ----------
 state.lastRun = now;
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -284,8 +286,8 @@ for (const cc of COUNTRIES) {
     writeJSON(path.join(OUT_DIR, `${cc}-${per}.json`), {
       updatedAt: now, since: now - WINDOWS[per], ...periodOut[cc]?.[per],
     });
-  if (kwFiles[cc]) writeJSON(path.join(OUT_DIR, `${cc}-keywords.json`), kwFiles[cc]);
   writeJSON(path.join(OUT_DIR, `${cc}-igaccounts.json`), { updatedAt: now, ...hotAccounts(state, SEEDS, cc, now) });
+  writeJSON(path.join(OUT_DIR, `${cc}-ytchannels.json`), { updatedAt: now, ...hotChannels(state, cc, now) });
   const comments = {};
   for (const x of out[cc].yt) if (state.ytComments[x.id]?.list?.length) comments[x.id] = state.ytComments[x.id].list;
   writeJSON(path.join(OUT_DIR, `comments-${cc}.json`), comments);

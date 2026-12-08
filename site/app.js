@@ -3,19 +3,17 @@ import {
 } from './common.js';
 
 const AD_EVERY = 25;
-const PERS = ['live', 'day', 'week', 'month', 'acct']; // acct = 인스타그램 핫한 계정
+const PERS = ['live', 'day', 'week', 'month', 'acct']; // acct = 핫한 계정(인스타)·채널(유튜브)
 const MAX_ALL = 200;
 const MAX_CAT = 50;
 
 const q = new URLSearchParams(location.search);
 const st = {
   c: COUNTRIES.some((x) => x.code === q.get('c')) ? q.get('c') : localGet('country') || guessCountry(),
-  p: ['ig', 'kw'].includes(q.get('p')) ? q.get('p') : 'yt',
-  kw: q.get('kw') || '',
+  p: q.get('p') === 'ig' ? 'ig' : 'yt',
   cat: CATS.includes(q.get('cat')) ? q.get('cat') : '전체',
   per: PERS.includes(q.get('per')) ? q.get('per') : 'live',
 };
-if (st.p !== 'ig' && st.per === 'acct') st.per = 'live';
 let data = null;
 
 const $ = (id) => document.getElementById(id);
@@ -33,18 +31,11 @@ $('tabs').onclick = (e) => {
   if (!b) return;
   const before = fileOf();
   st.p = b.dataset.p;
-  if (st.p !== 'ig' && st.per === 'acct') st.per = 'live'; // 핫한 계정은 인스타그램 전용
-  if (fileOf() !== before) load(); // 검색어 탭·핫한 계정은 데이터 파일이 다르다
+  if (fileOf() !== before) load(); // 핫한 계정은 데이터 파일이 다르다
   else render();
   scrollTo0();
 };
-$('kwchips').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  st.kw = b.dataset.kw;
-  render();
-  scrollTo0();
-};
+
 $('chips').innerHTML = CATS.map((c) => `<button data-cat="${c}">${c}</button>`).join('');
 $('chips').onclick = (e) => {
   const b = e.target.closest('button');
@@ -63,7 +54,7 @@ $('periods').onclick = (e) => {
 };
 
 const fileOf = () =>
-  st.p === 'kw' ? `${st.c}-keywords` : st.per === 'acct' ? `${st.c}-igaccounts` : st.per === 'live' ? st.c : `${st.c}-${st.per}`;
+  st.per === 'acct' ? `${st.c}-${st.p === 'ig' ? 'igaccounts' : 'ytchannels'}` : st.per === 'live' ? st.c : `${st.c}-${st.per}`;
 
 async function load(fresh = false) {
   try {
@@ -76,7 +67,6 @@ async function load(fresh = false) {
 
 function urlFor() {
   const params = new URLSearchParams({ c: st.c, p: st.p });
-  if (st.p === 'kw') { if (st.kw) params.set('kw', st.kw); return `?${params}`; }
   if (st.per !== 'live') params.set('per', st.per);
   if (catOf() !== '전체') params.set('cat', catOf());
   return `?${params}`;
@@ -99,24 +89,22 @@ function render() {
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.p === st.p);
   // 인스타그램은 계정 단위 분류라 카테고리가 정확하지 않아 전체 순위만 보여준다
   $('chips').hidden = st.p !== 'yt';
-  $('periods').hidden = st.p === 'kw';
-  $('kwchips').hidden = st.p !== 'kw';
-  $('per-acct').hidden = st.p !== 'ig';
+  $('per-acct').textContent = st.p === 'ig' ? '핫한 계정' : '핫한 채널';
   if (st.per === 'acct') $('chips').hidden = true;
   for (const b of $('chips').children) b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
   history.replaceState(null, '', urlFor());
-  document.title = st.p === 'kw' ? `${country.name} 지금 뜨는 검색어 · Killi Chart` : st.per === 'acct' ? `${country.name} 인스타그램 핫한 계정 · Killi Chart` : `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · Killi Chart`;
+  document.title = st.per === 'acct' ? `${country.name} ${st.p === 'ig' ? '인스타그램 핫한 계정' : '유튜브 핫한 채널'} · Killi Chart` : `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · Killi Chart`;
 
   $('updated').textContent = data ? `${ago(data.updatedAt)} 갱신` : '';
-  $('note').textContent = st.p === 'kw' ? KW_NOTE : st.per === 'acct' ? acctNote() : st.per === 'live' ? PER_NOTE.live[st.p] : PER_NOTE[st.per];
+  $('note').textContent = st.per === 'acct' ? acctNote() : st.per === 'live' ? PER_NOTE.live[st.p] : PER_NOTE[st.per];
 
   if (!data) {
     $('content').innerHTML = '<p class="empty">순위를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>';
     return;
   }
-  $('content').innerHTML = st.p === 'kw' ? renderKw() : st.per === 'acct' ? renderAccounts() : renderList(st.p);
+  $('content').innerHTML = st.per === 'acct' ? renderAccounts() : renderList(st.p);
   window.KilliAds?.fill();
 }
 
@@ -164,8 +152,10 @@ const PER_GAIN = { day: '오늘', week: '이번 주', month: '이번 달' };
 // ---------- 인스타그램 핫한 계정 ----------
 function acctNote() {
   const d = data?.coveredDays;
-  const base = '최근 7일 동안 팔로워가 가장 많이 늘어난 계정이에요. (킬리차트가 추적하는 주요 계정 기준)';
-  return d != null && d < 7 ? `${base} 팔로워 기록을 모으는 중이라 지금은 최근 ${Math.max(d, 0).toFixed(1).replace('.0', '')}일 기준이에요.` : base;
+  const base = st.p === 'ig'
+    ? '최근 7일 동안 팔로워가 가장 많이 늘어난 계정이에요. (킬리차트가 추적하는 주요 계정 기준)'
+    : '최근 7일 동안 구독자가 가장 많이 늘어난 채널이에요. (이 나라 인기 차트에 오른 영상의 채널 기준, 구독자 수는 유튜브가 반올림해서 공개해요)';
+  return d != null && d < 7 ? `${base} 기록을 모으는 중이라 지금은 최근 ${Math.max(d, 0).toFixed(1).replace('.0', '')}일 기준이에요.` : base;
 }
 
 function renderAccounts() {
@@ -179,44 +169,11 @@ function renderAccounts() {
       <div class="rank"><span class="n">${a.rank}</span></div>
       <div class="avatar">${a.avatar ? img(a.avatar, a.name) : ''}</div>
       <div class="info"><p class="title">${esc(a.name)}</p>
-        <div class="sub">@${esc(a.u)} · 팔로워 ${num(a.followers)}</div>
+        <div class="sub">${[a.u && (st.p === 'ig' ? '@' + esc(a.u) : esc(a.u)), `${st.p === 'ig' ? '팔로워' : '구독자'} ${num(a.followers)}`].filter(Boolean).join(' · ')}</div>
         <div class="sub">7일 동안 <b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}</div></div>
     </a></li>`;
   });
-  return html + `</ol><p class="end">${list.length}개 계정을 모두 봤어요</p>`;
-}
-
-// ---------- 검색어 탭 ----------
-const KW_NOTE = '구글에서 지금 급상승 중인 검색어예요. 검색어를 누르면 유튜브에서 최근 24시간 안에 올라온 영상을 조회수 순으로 보여줘요.';
-
-function renderKw() {
-  const kws = data.keywords || [];
-  if (!kws.length) {
-    $('kwchips').innerHTML = '';
-    return '<p class="empty">지금은 급상승 검색어를 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.</p>';
-  }
-  const cur = kws.find((k) => k.q === st.kw) || kws[0];
-  st.kw = cur.q;
-  history.replaceState(null, '', urlFor());
-  $('kwchips').innerHTML = kws.map((k, i) =>
-    `<button data-kw="${esc(k.q)}" aria-pressed="${k.q === cur.q}"><b>${i + 1}</b> ${esc(k.q)}${k.traffic ? ` <small>${esc(k.traffic)}</small>` : ''}</button>`).join('');
-  const items = (cur.items || []).slice(0, MAX_ALL);
-  if (!items.length) {
-    return cur.searchedAt
-      ? '<p class="empty">최근 24시간 안에 이 검색어로 올라온 영상이 없어요.</p>'
-      : '<p class="empty">이 검색어의 영상을 불러오는 중이에요. 잠시 뒤 다시 확인해 주세요.</p>';
-  }
-  let html = `<p class="kw-head"><b>‘${esc(cur.q)}’</b> 최근 24시간 영상${cur.searchedAt ? ` · ${ago(cur.searchedAt)} 검색` : ''}</p><ol class="list">`;
-  items.forEach((x, i) => {
-    if (i > 0 && i % AD_EVERY === 0) html += '<li class="ad-banner" data-ad="feed"></li>';
-    const meta = [x.author && esc(x.author), ago(x.publishedAt), `조회수 ${num(x.views)}`].filter(Boolean).join(' · ');
-    html += `<li><a class="card" href="item.html?c=${st.c}&p=yt&kw=${encodeURIComponent(cur.q)}&id=${encodeURIComponent(x.id)}">
-      <div class="rank"><span class="n">${x.rank}</span></div>
-      <div class="thumb">${img(x.thumb)}${typeBadge('yt', x)}</div>
-      <div class="info"><p class="title">${esc(x.title) || '(내용 없음)'}</p><div class="sub wrap2">${meta}</div></div>
-    </a></li>`;
-  });
-  return html + `</ol><p class="end">${items.length}위까지 모두 봤어요</p>`;
+  return html + `</ol><p class="end">${list.length}위까지 모두 봤어요</p>`;
 }
 
 function scrollTo0() {

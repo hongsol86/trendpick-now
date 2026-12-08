@@ -63,12 +63,21 @@ export async function fetchVideos(ids) {
 
 // 채널 구독자 수 (50개씩). 하루 한 번만 갱신하도록 호출하는 쪽에서 캐시한다.
 export async function fetchSubscribers(channelIds) {
+  // 구독자 수 + 채널 이름·사진 (snippet을 함께 받아도 1유닛). 구독자 수는 유튜브가 앞 세 자리로 반올림해서 준다.
   const out = {};
   for (let i = 0; i < channelIds.length; i += 50) {
     const ids = channelIds.slice(i, i + 50);
-    const j = await call('channels', { part: 'statistics', id: ids.join(','), maxResults: 50 });
-    for (const c of j.items || []) out[c.id] = Number(c.statistics?.subscriberCount || 0);
-    for (const id of ids) if (!(id in out)) out[id] = 0;
+    const j = await call('channels', { part: 'snippet,statistics', id: ids.join(','), maxResults: 50 });
+    for (const c of j.items || []) {
+      const th = c.snippet?.thumbnails || {};
+      out[c.id] = {
+        n: c.statistics?.hiddenSubscriberCount ? 0 : Number(c.statistics?.subscriberCount || 0),
+        name: c.snippet?.title || '',
+        avatar: (th.medium || th.default || {}).url || null,
+        handle: c.snippet?.customUrl || null,
+      };
+    }
+    for (const id of ids) if (!(id in out)) out[id] = { n: 0 };
   }
   return out;
 }
@@ -124,12 +133,3 @@ export async function fetchComments(videoId, n = 10) {
   }
 }
 
-// 검색어로 최근 영상 찾기 (search.list는 한 번에 100유닛). 조회수 순 최대 50개의 영상 ID를 돌려준다.
-export async function searchRecentVideoIds(cc, q, publishedAfter) {
-  const lang = { KR: 'ko', JP: 'ja', US: 'en' }[cc];
-  const j = await call('search', {
-    part: 'id', type: 'video', q, order: 'viewCount', maxResults: 50,
-    regionCode: cc, relevanceLanguage: lang, publishedAfter: new Date(publishedAfter).toISOString(),
-  }, 100);
-  return (j.items || []).map((it) => it.id?.videoId).filter(Boolean);
-}

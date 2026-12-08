@@ -253,12 +253,6 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .sub .gain { color: var(--up); font-weight: 700; }
 .chips[hidden] { display: none; }
 
-/* 검색어 탭 */
-.kwchips button b { color: var(--accent); margin-right: 2px; }
-.kwchips button small { color: var(--muted); font-weight: 500; margin-left: 2px; }
-.kwchips button[aria-pressed="true"] small, .kwchips button[aria-pressed="true"] b { color: inherit; }
-.kw-head { margin: 4px 16px 8px; font-size: 13px; color: var(--muted); }
-.kw-head b { color: var(--text); }
 .periods[hidden] { display: none; }
 
 /* 인스타그램 핫한 계정 */
