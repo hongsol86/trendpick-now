@@ -11,6 +11,7 @@ import {
 import { updateKeywords } from './keywords.mjs';
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
+import { recordFollowers, hotAccounts } from './igaccounts.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
@@ -141,6 +142,7 @@ if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
       st.name = acc.name;
       st.avatar = acc.avatar;
       st.followers = acc.followers;
+      recordFollowers(st, acc.followers, now);
       st.hot = acc.posts.some((p) => now - p.publishedAt < 48 * HOUR);
       // 이 계정 릴스의 조회수÷좋아요 비율(중앙값). 조회수가 없는 사진·캐러셀은 좋아요×비율로 조회수를 추정한다.
       const ratios = acc.posts.filter((x) => x.views != null && x.likes > 0).map((x) => x.views / x.likes).sort((x, y) => x - y);
@@ -283,6 +285,7 @@ for (const cc of COUNTRIES) {
       updatedAt: now, since: now - WINDOWS[per], ...periodOut[cc]?.[per],
     });
   if (kwFiles[cc]) writeJSON(path.join(OUT_DIR, `${cc}-keywords.json`), kwFiles[cc]);
+  writeJSON(path.join(OUT_DIR, `${cc}-igaccounts.json`), { updatedAt: now, ...hotAccounts(state, SEEDS, cc, now) });
   const comments = {};
   for (const x of out[cc].yt) if (state.ytComments[x.id]?.list?.length) comments[x.id] = state.ytComments[x.id].list;
   writeJSON(path.join(OUT_DIR, `comments-${cc}.json`), comments);

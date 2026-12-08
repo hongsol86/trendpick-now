@@ -3,7 +3,7 @@ import {
 } from './common.js';
 
 const AD_EVERY = 25;
-const PERS = ['live', 'day', 'week', 'month'];
+const PERS = ['live', 'day', 'week', 'month', 'acct']; // acct = 인스타그램 핫한 계정
 const MAX_ALL = 200;
 const MAX_CAT = 50;
 
@@ -15,6 +15,7 @@ const st = {
   cat: CATS.includes(q.get('cat')) ? q.get('cat') : '전체',
   per: PERS.includes(q.get('per')) ? q.get('per') : 'live',
 };
+if (st.p !== 'ig' && st.per === 'acct') st.per = 'live';
 let data = null;
 
 const $ = (id) => document.getElementById(id);
@@ -30,9 +31,10 @@ $('country').onchange = (e) => {
 $('tabs').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const wasKw = st.p === 'kw';
+  const before = fileOf();
   st.p = b.dataset.p;
-  if (wasKw !== (st.p === 'kw')) load(); // 검색어 탭은 데이터 파일이 다르다
+  if (st.p !== 'ig' && st.per === 'acct') st.per = 'live'; // 핫한 계정은 인스타그램 전용
+  if (fileOf() !== before) load(); // 검색어 탭·핫한 계정은 데이터 파일이 다르다
   else render();
   scrollTo0();
 };
@@ -60,7 +62,8 @@ $('periods').onclick = (e) => {
   scrollTo0();
 };
 
-const fileOf = () => (st.p === 'kw' ? `${st.c}-keywords` : st.per === 'live' ? st.c : `${st.c}-${st.per}`);
+const fileOf = () =>
+  st.p === 'kw' ? `${st.c}-keywords` : st.per === 'acct' ? `${st.c}-igaccounts` : st.per === 'live' ? st.c : `${st.c}-${st.per}`;
 
 async function load(fresh = false) {
   try {
@@ -98,20 +101,22 @@ function render() {
   $('chips').hidden = st.p !== 'yt';
   $('periods').hidden = st.p === 'kw';
   $('kwchips').hidden = st.p !== 'kw';
+  $('per-acct').hidden = st.p !== 'ig';
+  if (st.per === 'acct') $('chips').hidden = true;
   for (const b of $('chips').children) b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
   history.replaceState(null, '', urlFor());
-  document.title = st.p === 'kw' ? `${country.name} 지금 뜨는 검색어 · Killi Chart` : `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · Killi Chart`;
+  document.title = st.p === 'kw' ? `${country.name} 지금 뜨는 검색어 · Killi Chart` : st.per === 'acct' ? `${country.name} 인스타그램 핫한 계정 · Killi Chart` : `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · Killi Chart`;
 
   $('updated').textContent = data ? `${ago(data.updatedAt)} 갱신` : '';
-  $('note').textContent = st.p === 'kw' ? KW_NOTE : st.per === 'live' ? PER_NOTE.live[st.p] : PER_NOTE[st.per];
+  $('note').textContent = st.p === 'kw' ? KW_NOTE : st.per === 'acct' ? acctNote() : st.per === 'live' ? PER_NOTE.live[st.p] : PER_NOTE[st.per];
 
   if (!data) {
     $('content').innerHTML = '<p class="empty">순위를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>';
     return;
   }
-  $('content').innerHTML = st.p === 'kw' ? renderKw() : renderList(st.p);
+  $('content').innerHTML = st.p === 'kw' ? renderKw() : st.per === 'acct' ? renderAccounts() : renderList(st.p);
   window.KilliAds?.fill();
 }
 
@@ -155,6 +160,31 @@ function renderList(p) {
 
 
 const PER_GAIN = { day: '오늘', week: '이번 주', month: '이번 달' };
+
+// ---------- 인스타그램 핫한 계정 ----------
+function acctNote() {
+  const d = data?.coveredDays;
+  const base = '최근 7일 동안 팔로워가 가장 많이 늘어난 계정이에요. (킬리차트가 추적하는 주요 계정 기준)';
+  return d != null && d < 7 ? `${base} 팔로워 기록을 모으는 중이라 지금은 최근 ${Math.max(d, 0).toFixed(1).replace('.0', '')}일 기준이에요.` : base;
+}
+
+function renderAccounts() {
+  const list = data.accounts || [];
+  if (!list.length) return '<p class="empty">팔로워 기록을 모으는 중이에요. 잠시 뒤 다시 확인해 주세요.</p>';
+  let html = '<ol class="list">';
+  list.forEach((a, i) => {
+    if (i > 0 && i % AD_EVERY === 0) html += '<li class="ad-banner" data-ad="feed"></li>';
+    const sign = a.gain > 0 ? '+' : a.gain < 0 ? '−' : '';
+    html += `<li><a class="card acct" href="${esc(a.url)}" target="_blank" rel="noopener">
+      <div class="rank"><span class="n">${a.rank}</span></div>
+      <div class="avatar">${a.avatar ? img(a.avatar, a.name) : ''}</div>
+      <div class="info"><p class="title">${esc(a.name)}</p>
+        <div class="sub">@${esc(a.u)} · 팔로워 ${num(a.followers)}</div>
+        <div class="sub">7일 동안 <b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}</div></div>
+    </a></li>`;
+  });
+  return html + `</ol><p class="end">${list.length}개 계정을 모두 봤어요</p>`;
+}
 
 // ---------- 검색어 탭 ----------
 const KW_NOTE = '구글에서 지금 급상승 중인 검색어예요. 검색어를 누르면 유튜브에서 최근 24시간 안에 올라온 영상을 조회수 순으로 보여줘요.';
