@@ -29,9 +29,9 @@
         </label>
         <button class="icon-btn" id="share" aria-label="공유"></button>
       </div>
-      <div class="tabs" id="tabs" role="tablist">
+      <div class="tabs" id="tabs" role="tablist" hidden>
         <button role="tab" data-p="yt">유튜브</button>
-        <button role="tab" data-p="ig">인스타그램</button>
+        <button role="tab" data-p="ig" hidden>인스타그램</button>
       </div>
     </div>
   </header>
@@ -49,8 +49,7 @@
     <p class="note" id="note"></p>
     <div id="content"></div>
     <footer class="foot">
-      순위는 공식 API로 모은 공개 지표를 바탕으로 계산해요.<br>
-      인스타그램은 주요 계정 기준 순위예요. · <a href="privacy.html">개인정보처리방침</a>
+      순위는 공식 API로 모은 공개 지표를 바탕으로 계산해요.<br><a href="privacy.html">개인정보처리방침</a>
     </footer>
   </main>
   <script src="config.js"></script>

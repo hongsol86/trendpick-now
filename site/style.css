@@ -252,6 +252,7 @@ li[id^='r'] { scroll-margin-top: 140px; }
 
 .sub .gain { color: var(--up); font-weight: 700; }
 .chips[hidden] { display: none; }
+.tabs[hidden] { display: none; }
 
 .periods[hidden] { display: none; }
 

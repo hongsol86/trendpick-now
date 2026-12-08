@@ -1,3 +1,5 @@
+// 인스타그램 기능을 다시 보이게 하려면 true로 바꾸고 index.html 인스타그램 탭의 hidden을 지운다
+const SHOW_IG = false;
 import {
   COUNTRIES, CATS, guessCountry, loadJSON, ago, num, esc, deltaHTML, typeBadge, img, share, SHARE_ICON,
 } from './common.js';
@@ -10,7 +12,7 @@ const MAX_CAT = 50;
 const q = new URLSearchParams(location.search);
 const st = {
   c: COUNTRIES.some((x) => x.code === q.get('c')) ? q.get('c') : localGet('country') || guessCountry(),
-  p: q.get('p') === 'ig' ? 'ig' : 'yt',
+  p: SHOW_IG && q.get('p') === 'ig' ? 'ig' : 'yt',
   sort: q.get('sort') === 'total' ? 'total' : 'gain',
   cat: CATS.includes(q.get('cat')) ? q.get('cat') : '전체',
   per: PERS.includes(q.get('per')) ? q.get('per') : 'live',
@@ -169,7 +171,8 @@ function acctNote() {
   const base = st.p === 'ig'
     ? '최근 7일 동안 팔로워가 가장 많이 늘어난 계정이에요. (킬리차트가 추적하는 주요 계정 기준)'
     : '최근 7일 동안 구독자가 가장 많이 늘어난 채널이에요. (이 나라 인기 차트에 오른 영상의 채널 기준, 구독자 수는 유튜브가 반올림해서 공개해요)';
-  return d != null && d < 7 ? `${base} 기록을 모으는 중이라 지금은 최근 ${Math.max(d, 0).toFixed(1).replace('.0', '')}일 기준이에요.` : base;
+  if (d == null || d >= 7) return base;
+  return d < 1 ? `${base} 기록을 막 모으기 시작해서 하루쯤 지나야 순위가 의미 있어져요.` : `${base} 기록을 모으는 중이라 지금은 최근 ${d.toFixed(1).replace('.0', '')}일 기준이에요.`;
 }
 
 function renderAccounts() {
