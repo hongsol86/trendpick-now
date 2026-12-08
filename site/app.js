@@ -64,9 +64,12 @@ async function load(fresh = false) {
 function urlFor() {
   const params = new URLSearchParams({ c: st.c, p: st.p });
   if (st.per !== 'live') params.set('per', st.per);
-  if (st.cat !== '전체') params.set('cat', st.cat);
+  if (catOf() !== '전체') params.set('cat', catOf());
   return `?${params}`;
 }
+
+// 실제로 적용되는 카테고리 (인스타그램은 항상 전체)
+const catOf = () => (st.p === 'yt' ? st.cat : '전체');
 
 const PER_NOTE = {
   live: { yt: '최근 3시간 동안 조회수가 가장 많이 늘어난 영상 순위예요.', ig: '주요 계정 게시물 중 최근 3시간 동안 조회수가 가장 많이 늘어난 순위예요.' },
@@ -80,6 +83,8 @@ function render() {
   $('country').value = st.c;
   $('flag').textContent = country.flag;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.p === st.p);
+  // 인스타그램은 계정 단위 분류라 카테고리가 정확하지 않아 전체 순위만 보여준다
+  $('chips').hidden = st.p !== 'yt';
   for (const b of $('chips').children) b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
@@ -99,10 +104,10 @@ function render() {
 
 function pick(p) {
   const all = data[p] || [];
-  if (st.cat === '전체')
+  if (catOf() === '전체')
     return all.filter((x) => x.rank <= MAX_ALL).map((x) => ({ ...x, r: x.rank, d: x.delta, n: x.isNew }));
   return all
-    .filter((x) => x.cat === st.cat && x.crank && x.crank <= MAX_CAT)
+    .filter((x) => x.cat === catOf() && x.crank && x.crank <= MAX_CAT)
     .sort((a, b) => a.crank - b.crank)
     .map((x) => ({ ...x, r: x.crank, d: x.cdelta, n: x.cnew }));
 }

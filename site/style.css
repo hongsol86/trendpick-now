@@ -251,3 +251,4 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .a2hs .x { color: var(--muted); padding: 6px; font-size: 14px; flex: none; }
 
 .sub .gain { color: var(--up); font-weight: 700; }
+.chips[hidden] { display: none; }
