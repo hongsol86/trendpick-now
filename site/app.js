@@ -1,7 +1,7 @@
 // 인스타그램 기능을 다시 보이게 하려면 true로 바꾸고 index.html 인스타그램 탭의 hidden을 지운다
 const SHOW_IG = false;
 import {
-  COUNTRIES, CATS, guessCountry, loadJSON, ago, num, esc, deltaHTML, typeBadge, img, share, SHARE_ICON,
+  COUNTRIES, CATS, guessCountry, loadJSON, ago, num, esc, deltaHTML, typeBadge, img, share, SHARE_ICON, t, setLang,
 } from './common.js';
 
 const AD_EVERY = 25;
@@ -23,7 +23,8 @@ const $ = (id) => document.getElementById(id);
 $('share').innerHTML = SHARE_ICON;
 $('share').onclick = () => share(document.title);
 
-$('country').innerHTML = COUNTRIES.map((x) => `<option value="${x.code}">${x.name}</option>`).join('');
+// 나라 이름은 그 나라 말로 보여준다 (언어도 함께 바뀌므로)
+$('country').innerHTML = COUNTRIES.map((x) => `<option value="${x.code}">${x.native}</option>`).join('');
 $('country').onchange = (e) => {
   st.c = e.target.value;
   localSet('country', st.c);
@@ -39,7 +40,7 @@ $('tabs').onclick = (e) => {
   scrollTo0();
 };
 
-$('chips').innerHTML = CATS.map((c) => `<button data-cat="${c}">${c}</button>`).join('');
+$('chips').innerHTML = CATS.map((c) => `<button data-cat="${c}" data-i18n="cat.${c}">${c}</button>`).join('');
 $('sortchips').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.dataset.sort === st.sort) return;
@@ -86,21 +87,17 @@ function urlFor() {
 // 실제로 적용되는 카테고리 (인스타그램은 항상 전체)
 const catOf = () => (st.p === 'yt' ? st.cat : '전체');
 
-const PER_NOTE = {
-  live: { yt: '최근 3시간 동안 조회수가 가장 많이 늘어난 영상 순위예요.', ig: '주요 계정 게시물 중 최근 3시간 동안 조회수가 가장 많이 늘어난 순위예요.' },
-  day: '최근 24시간 동안 조회수가 가장 많이 늘어난 순위예요.',
-  week: '최근 7일 동안 조회수가 가장 많이 늘어난 순위예요.',
-  month: '최근 30일 동안 조회수가 가장 많이 늘어난 순위예요.',
-};
 
 function render() {
   const country = COUNTRIES.find((x) => x.code === st.c);
+  setLang(st.c);
+  const cname = t('country.' + st.c);
   $('country').value = st.c;
   $('flag').textContent = country.flag;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.p === st.p);
   // 인스타그램은 계정 단위 분류라 카테고리가 정확하지 않아 전체 순위만 보여준다
   $('chips').hidden = st.p !== 'yt';
-  $('per-acct').textContent = st.p === 'ig' ? '핫한 계정' : '핫한 채널';
+  $('per-acct').textContent = t('acct.' + st.p);
   if (st.per === 'acct') $('chips').hidden = true;
   $('sortchips').hidden = st.per !== 'acct';
   for (const b of $('sortchips').children) b.setAttribute('aria-pressed', b.dataset.sort === st.sort);
@@ -108,13 +105,13 @@ function render() {
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
   history.replaceState(null, '', urlFor());
-  document.title = st.per === 'acct' ? `${country.name} ${st.p === 'ig' ? '인스타그램 핫한 계정' : '유튜브 핫한 채널'} · Killi Chart` : `${country.name} 실시간 ${st.p === 'ig' ? '인스타그램' : '유튜브'} 순위 · Killi Chart`;
+  document.title = `${st.per === 'acct' ? t('title.acct.' + st.p, cname) : t('title.list', cname, t('tab.' + st.p))} · Killi Chart`;
 
-  $('updated').textContent = data ? `${ago(data.updatedAt)} 갱신` : '';
-  $('note').textContent = st.per === 'acct' ? acctNote() : st.per === 'live' ? PER_NOTE.live[st.p] : PER_NOTE[st.per];
+  $('updated').textContent = data ? t('updated', ago(data.updatedAt)) : '';
+  $('note').textContent = st.per === 'acct' ? acctNote() : st.per === 'live' ? t('note.live.' + st.p) : t('note.' + st.per);
 
   if (!data) {
-    $('content').innerHTML = '<p class="empty">순위를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>';
+    $('content').innerHTML = `<p class="empty">${t('loadFail')}</p>`;
     return;
   }
   $('content').innerHTML = st.per === 'acct' ? renderAccounts() : renderList(st.p);
@@ -135,7 +132,7 @@ const link = (p, x) => `item.html?c=${st.c}&p=${p}${st.per !== 'live' ? '&per=' 
 
 function renderList(p) {
   const items = pick(p);
-  if (!items.length) return '<p class="empty">아직 이 카테고리에 순위가 없어요.</p>';
+  if (!items.length) return `<p class="empty">${t('emptyCat')}</p>`;
   let html = '<ol class="list">';
   items.forEach((x, i) => {
     if (i > 0 && i % AD_EVERY === 0) {
@@ -146,38 +143,33 @@ function renderList(p) {
     // 실시간 탭은 총 조회수, 오늘·이번 주·이번 달 탭은 순위 기준인 그 기간 증가분을 보여준다
     const author = p === 'yt' ? x.author : x.author || x.username;
     const figure = st.per === 'live'
-      ? `${x.est ? '추정 ' : ''}조회수 ${num(x.views)}`
-      : `<b class="gain">${PER_GAIN[st.per]} +${num(x.gain)}</b>`;
+      ? t('views', num(x.views), x.est)
+      : `<b class="gain">${t('gainOf', st.per, num(x.gain))}</b>`;
     const meta = [author && esc(author), ago(x.publishedAt), figure].filter(Boolean).join(' · ');
     html += `<li><a class="card" href="${link(p, x)}">
       <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
       <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>
-      <div class="info"><p class="title">${esc(x.title) || '(내용 없음)'}</p><div class="sub wrap2">${meta}</div></div>
+      <div class="info"><p class="title">${esc(x.title) || t('noTitle')}</p><div class="sub wrap2">${meta}</div></div>
     </a></li>`;
   });
-  html += `</ol><p class="end">${items.length}위까지 모두 봤어요</p>`;
+  html += `</ol><p class="end">${t('end', items.length)}</p>`;
   return html;
 }
 
 
-const PER_GAIN = { day: '오늘', week: '이번 주', month: '이번 달' };
 
 // ---------- 인스타그램 핫한 계정 ----------
 function acctNote() {
-  if (st.sort === 'total') return st.p === 'ig'
-    ? '팔로워가 가장 많은 계정 순이에요. (킬리차트가 추적하는 주요 계정 기준)'
-    : '구독자가 가장 많은 채널 순이에요. (최근 7일 동안 이 나라 인기 차트에 오른 영상의 채널 기준)';
+  if (st.sort === 'total') return t('note.total.' + st.p);
+  const base = t('note.gain.' + st.p);
   const d = data?.coveredDays;
-  const base = st.p === 'ig'
-    ? '최근 7일 동안 팔로워가 가장 많이 늘어난 계정이에요. (킬리차트가 추적하는 주요 계정 기준)'
-    : '최근 7일 동안 구독자가 가장 많이 늘어난 채널이에요. (이 나라 인기 차트에 오른 영상의 채널 기준, 구독자 수는 유튜브가 반올림해서 공개해요)';
   if (d == null || d >= 7) return base;
-  return d < 1 ? `${base} 기록을 막 모으기 시작해서 하루쯤 지나야 순위가 의미 있어져요.` : `${base} 기록을 모으는 중이라 지금은 최근 ${d.toFixed(1).replace('.0', '')}일 기준이에요.`;
+  return `${base} ${d < 1 ? t('note.fresh') : t('note.partial', d.toFixed(1).replace('.0', ''))}`;
 }
 
 function renderAccounts() {
   const list = (st.sort === 'total' ? data.byTotal : data.accounts) || [];
-  if (!list.length) return '<p class="empty">팔로워 기록을 모으는 중이에요. 잠시 뒤 다시 확인해 주세요.</p>';
+  if (!list.length) return `<p class="empty">${t('emptyAcct')}</p>`;
   let html = '<ol class="list">';
   list.forEach((a, i) => {
     if (i > 0 && i % AD_EVERY === 0) html += '<li class="ad-banner" data-ad="feed"></li>';
@@ -186,11 +178,11 @@ function renderAccounts() {
       <div class="rank"><span class="n">${a.rank}</span></div>
       <div class="avatar">${a.avatar ? img(a.avatar, a.name) : ''}</div>
       <div class="info"><p class="title">${esc(a.name)}</p>
-        <div class="sub">${[a.u && (st.p === 'ig' ? '@' + esc(a.u) : esc(a.u)), `${st.p === 'ig' ? '팔로워' : '구독자'} ${num(a.followers)}`].filter(Boolean).join(' · ')}</div>
-        <div class="sub">7일 동안 <b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}</div></div>
+        <div class="sub">${[a.u && (st.p === 'ig' ? '@' + esc(a.u) : esc(a.u)), t(st.p === 'ig' ? 'followers' : 'subs', num(a.followers))].filter(Boolean).join(' · ')}</div>
+        <div class="sub">${t('gain7', `<b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}`)}</div></div>
     </a></li>`;
   });
-  return html + `</ol><p class="end">${list.length}위까지 모두 봤어요</p>`;
+  return html + `</ol><p class="end">${t('end', list.length)}</p>`;
 }
 
 function scrollTo0() {

@@ -1,11 +1,13 @@
 // 화면 공통 유틸
+import { t, getLang } from './i18n.js';
+export { t, setLang, getLang } from './i18n.js';
 export const COUNTRIES = [
-  { code: 'KR', flag: '🇰🇷', name: '한국' },
-  { code: 'US', flag: '🇺🇸', name: '미국' },
-  { code: 'JP', flag: '🇯🇵', name: '일본' },
+  { code: 'KR', flag: '🇰🇷', native: '한국' },
+  { code: 'US', flag: '🇺🇸', native: 'USA' },
+  { code: 'JP', flag: '🇯🇵', native: '日本' },
 ];
+// 카테고리 값은 데이터 파일·주소에 쓰는 한국어 그대로 두고, 화면에는 t('cat.<값>')으로 보여준다
 export const CATS = ['전체', '음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
-export const PLATFORMS = { yt: '유튜브', ig: '인스타그램' };
 
 export function guessCountry() {
   const langs = navigator.languages || [navigator.language || ''];
@@ -28,15 +30,26 @@ export async function loadJSON(name, fresh = false) {
 
 export function ago(ts) {
   const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
-  if (m < 1) return '방금';
-  if (m < 60) return `${m}분 전`;
+  if (m < 1) return t('justNow');
+  if (m < 60) return t('minAgo', m);
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}시간 전`;
-  return `${Math.floor(h / 24)}일 전`;
+  if (h < 24) return t('hourAgo', h);
+  return t('dayAgo', Math.floor(h / 24));
 }
 
 export function num(n) {
   if (n == null) return '–';
+  const lang = getLang();
+  if (lang === 'en') {
+    for (const [v, u] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']])
+      if (n >= v) return trim((n / v).toFixed(n >= v * 100 ? 0 : 1)) + u;
+    return String(n);
+  }
+  if (lang === 'ja') {
+    if (n >= 1e8) return trim((n / 1e8).toFixed(n >= 1e9 ? 0 : 1)) + '億';
+    if (n >= 1e4) return trim((n / 1e4).toFixed(n >= 1e5 ? 0 : 1)) + '万';
+    return n.toLocaleString('ja-JP');
+  }
   if (n >= 1e8) return trim((n / 1e8).toFixed(n >= 1e9 ? 0 : 1)) + '억';
   if (n >= 1e4) return trim((n / 1e4).toFixed(n >= 1e5 ? 0 : 1)) + '만';
   if (n >= 1e3) return trim((n / 1e3).toFixed(1)) + '천';
@@ -57,7 +70,7 @@ export function deltaHTML(delta, isNew) {
 
 export function typeBadge(p, x) {
   if (p === 'yt') return x.short ? '<span class="badge">Shorts</span>' : '';
-  return { reel: '<span class="badge">릴스</span>', carousel: '<span class="badge">여러 장</span>', video: '<span class="badge">영상</span>' }[x.type] || '';
+  return (['reel', 'carousel', 'video'].includes(x.type) ? `<span class="badge">${t('badge.' + x.type)}</span>` : '');
 }
 
 export function img(src, alt = '') {
@@ -70,7 +83,7 @@ export async function share(title) {
   if (navigator.share) {
     try { await navigator.share({ title, url }); } catch {}
   } else {
-    try { await navigator.clipboard.writeText(url); alertLite('링크를 복사했어요'); } catch {}
+    try { await navigator.clipboard.writeText(url); alertLite(t('copied')); } catch {}
   }
 }
 

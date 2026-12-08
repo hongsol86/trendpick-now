@@ -22,34 +22,34 @@
       <div class="bar">
         <div class="logo"><b>Killi Chart</b></div>
         <span class="updated" id="updated"></span>
-        <label class="country-pick" title="국가 선택">
+        <label class="country-pick" title="국가 선택" data-i18n-title="pickCountry">
           <span id="flag" aria-hidden="true"></span>
-          <select id="country" aria-label="국가 선택"></select>
+          <select id="country" aria-label="국가 선택" data-i18n-aria="pickCountry"></select>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </label>
-        <button class="icon-btn" id="share" aria-label="공유"></button>
+        <button class="icon-btn" id="share" aria-label="공유" data-i18n-aria="share"></button>
       </div>
       <div class="tabs" id="tabs" role="tablist" hidden>
-        <button role="tab" data-p="yt">유튜브</button>
-        <button role="tab" data-p="ig" hidden>인스타그램</button>
+        <button role="tab" data-p="yt" data-i18n="tab.yt">유튜브</button>
+        <button role="tab" data-p="ig" data-i18n="tab.ig" hidden>인스타그램</button>
       </div>
     </div>
   </header>
   <main class="wrap">
-    <div class="ptr" id="ptr">놓으면 새로고침</div>
-    <div class="periods" id="periods" role="group" aria-label="기간">
-      <button data-per="live">실시간</button>
-      <button data-per="day">오늘</button>
-      <button data-per="week">이번 주</button>
-      <button data-per="month">이번 달</button>
+    <div class="ptr" id="ptr" data-i18n="ptr">놓으면 새로고침</div>
+    <div class="periods" id="periods" role="group" aria-label="기간" data-i18n-aria="periods">
+      <button data-per="live" data-i18n="per.live">실시간</button>
+      <button data-per="day" data-i18n="per.day">오늘</button>
+      <button data-per="week" data-i18n="per.week">이번 주</button>
+      <button data-per="month" data-i18n="per.month">이번 달</button>
       <button data-per="acct" id="per-acct">핫한 계정</button>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
-    <div class="chips" id="sortchips" role="group" aria-label="순위 기준" hidden><button data-sort="gain">7일 급상승</button><button data-sort="total">전체 순위</button></div>
+    <div class="chips" id="chips" role="group" aria-label="카테고리" data-i18n-aria="cats"></div>
+    <div class="chips" id="sortchips" role="group" aria-label="순위 기준" data-i18n-aria="sortBy" hidden><button data-sort="gain" data-i18n="sort.gain">7일 급상승</button><button data-sort="total" data-i18n="sort.total">전체 순위</button></div>
     <p class="note" id="note"></p>
     <div id="content"></div>
     <footer class="foot">
-      순위는 공식 API로 모은 공개 지표를 바탕으로 계산해요.<br><a href="privacy.html">개인정보처리방침</a>
+      <span data-i18n="foot">순위는 공식 API로 모은 공개 지표를 바탕으로 계산해요.</span><br><a href="privacy.html" data-i18n="privacy">개인정보처리방침</a>
     </footer>
   </main>
   <script src="config.js"></script>

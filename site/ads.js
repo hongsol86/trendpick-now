@@ -10,7 +10,7 @@
       const slot = el.dataset.ad === 'feed' ? cfg.adSlotFeed : cfg.adSlotDetail;
       if (!slot) return;
       el.dataset.filled = '1';
-      el.innerHTML = `<span class="ad-label">광고</span><ins class="adsbygoogle" style="display:block" data-ad-client="${client}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      el.innerHTML = `<span class="ad-label">${{ en: 'Ad', ja: '広告' }[document.documentElement.lang] || '광고'}</span><ins class="adsbygoogle" style="display:block" data-ad-client="${client}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
     });
   };
