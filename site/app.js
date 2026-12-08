@@ -11,6 +11,7 @@ const q = new URLSearchParams(location.search);
 const st = {
   c: COUNTRIES.some((x) => x.code === q.get('c')) ? q.get('c') : localGet('country') || guessCountry(),
   p: q.get('p') === 'ig' ? 'ig' : 'yt',
+  sort: q.get('sort') === 'total' ? 'total' : 'gain',
   cat: CATS.includes(q.get('cat')) ? q.get('cat') : '전체',
   per: PERS.includes(q.get('per')) ? q.get('per') : 'live',
 };
@@ -37,6 +38,13 @@ $('tabs').onclick = (e) => {
 };
 
 $('chips').innerHTML = CATS.map((c) => `<button data-cat="${c}">${c}</button>`).join('');
+$('sortchips').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.dataset.sort === st.sort) return;
+  st.sort = b.dataset.sort;
+  render();
+  scrollTo0();
+};
 $('chips').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -68,6 +76,7 @@ async function load(fresh = false) {
 function urlFor() {
   const params = new URLSearchParams({ c: st.c, p: st.p });
   if (st.per !== 'live') params.set('per', st.per);
+  if (st.per === 'acct' && st.sort === 'total') params.set('sort', 'total');
   if (catOf() !== '전체') params.set('cat', catOf());
   return `?${params}`;
 }
@@ -91,6 +100,8 @@ function render() {
   $('chips').hidden = st.p !== 'yt';
   $('per-acct').textContent = st.p === 'ig' ? '핫한 계정' : '핫한 채널';
   if (st.per === 'acct') $('chips').hidden = true;
+  $('sortchips').hidden = st.per !== 'acct';
+  for (const b of $('sortchips').children) b.setAttribute('aria-pressed', b.dataset.sort === st.sort);
   for (const b of $('chips').children) b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
@@ -151,6 +162,9 @@ const PER_GAIN = { day: '오늘', week: '이번 주', month: '이번 달' };
 
 // ---------- 인스타그램 핫한 계정 ----------
 function acctNote() {
+  if (st.sort === 'total') return st.p === 'ig'
+    ? '팔로워가 가장 많은 계정 순이에요. (킬리차트가 추적하는 주요 계정 기준)'
+    : '구독자가 가장 많은 채널 순이에요. (최근 7일 동안 이 나라 인기 차트에 오른 영상의 채널 기준)';
   const d = data?.coveredDays;
   const base = st.p === 'ig'
     ? '최근 7일 동안 팔로워가 가장 많이 늘어난 계정이에요. (킬리차트가 추적하는 주요 계정 기준)'
@@ -159,7 +173,7 @@ function acctNote() {
 }
 
 function renderAccounts() {
-  const list = data.accounts || [];
+  const list = (st.sort === 'total' ? data.byTotal : data.accounts) || [];
   if (!list.length) return '<p class="empty">팔로워 기록을 모으는 중이에요. 잠시 뒤 다시 확인해 주세요.</p>';
   let html = '<ol class="list">';
   list.forEach((a, i) => {

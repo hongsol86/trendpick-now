@@ -50,10 +50,7 @@ export function hotAccounts(state, seeds, cc, now) {
       days: Math.round((span / D) * 10) / 10, url: `https://www.instagram.com/${a.u}/`,
     });
   }
-  list.sort((x, y) => y.gain - x.gain);
-  const top = list.slice(0, MAX_RANK);
-  top.forEach((x, i) => (x.rank = i + 1));
-  return { windowDays: 7, coveredDays: list.length ? Math.round((Math.min(minSpan, WINDOW) / D) * 10) / 10 : 0, accounts: top };
+  return { windowDays: 7, coveredDays: list.length ? Math.round((Math.min(minSpan, WINDOW) / D) * 10) / 10 : 0, ...ranked(list) };
 }
 
 function growth(h, now) {
@@ -77,8 +74,14 @@ export function hotChannels(state, cc, now) {
       url: s.handle ? `https://www.youtube.com/${s.handle}` : `https://www.youtube.com/channel/${id}`,
     });
   }
-  list.sort((x, y) => y.gain - x.gain || y.pct - x.pct);
-  const top = list.slice(0, MAX_RANK);
-  top.forEach((x, i) => (x.rank = i + 1));
-  return { windowDays: 7, coveredDays: Math.round((maxSpan / D) * 10) / 10, accounts: top };
+  return { windowDays: 7, coveredDays: Math.round((maxSpan / D) * 10) / 10, ...ranked(list) };
+}
+
+// 두 가지 순위: accounts = 7일 증가 순, byTotal = 전체 팔로워(구독자) 수 순. 각각 200위까지.
+function ranked(list) {
+  const pick = (cmp) => [...list].sort(cmp).slice(0, MAX_RANK).map((x, i) => ({ ...x, rank: i + 1 }));
+  return {
+    accounts: pick((x, y) => y.gain - x.gain || y.pct - x.pct),
+    byTotal: pick((x, y) => y.followers - x.followers),
+  };
 }
