@@ -86,7 +86,7 @@ $('back').href = listUrl;
     <div id="a2hs"></div>
     <div class="ad-unit" data-ad="detail"></div>
 
-    ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : `<div class="panel"><h3>댓글 ${num(x.comments)}개</h3><p class="sub">인스타그램은 공식 API로 다른 계정의 댓글을 볼 수 없어요. 인스타그램에서 확인해 주세요.</p></div>`}`;
+    ${p === 'yt' ? '<div class="panel" id="comments"><h3>댓글</h3><ul class="comments" id="clist"></ul><p class="sub" id="cstate">댓글을 불러오는 중…</p></div>' : ''}`;
   if (p === 'yt') initComments(x.id, c);
   window.KilliA2HS?.mount(document.getElementById('a2hs'));
   window.KilliAds?.fill();
@@ -137,13 +137,13 @@ async function initComments(videoId, cc) {
     list.insertAdjacentHTML('beforeend', items.map((m) =>
       `<li><div class="c-head"><b>${esc(m.author)}</b><span>${ago(m.at)} · 좋아요 ${num(m.likes)}${m.replies ? ` · 답글 ${num(m.replies)}` : ''}</span></div><p>${esc(m.text)}</p></li>`).join(''));
   };
-  if (!key) {
-    // 브라우저용 키가 아직 없으면 수집기가 모아 둔 인기 댓글을 보여준다
+  // 수집기가 모아 둔 인기 댓글 (브라우저용 키가 없거나 막혔을 때 대신 보여준다)
+  const showSaved = async () => {
     const saved = (await loadJSON(`comments-${cc}`).catch(() => ({})))[videoId] || [];
     add(saved);
     state.textContent = saved.length ? '' : '아직 불러온 댓글이 없어요.';
-    return;
-  }
+  };
+  if (!key) return showSaved();
   let token = '';
   let order = 'relevance';
   const more = async () => {
@@ -164,7 +164,10 @@ async function initComments(videoId, cc) {
       else state.textContent = '마지막 댓글이에요.';
       $('cmore')?.addEventListener('click', more);
     } catch (e) {
-      state.textContent = /commentsDisabled/.test(e.message) ? '댓글이 꺼진 영상이에요.' : '댓글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      if (/commentsDisabled/.test(e.message)) { state.textContent = '댓글이 꺼진 영상이에요.'; return; }
+      // 키 제한·한도 초과 등으로 실패하면 첫 화면에서는 모아 둔 인기 댓글로 대신한다
+      if (!list.children.length) return showSaved();
+      state.textContent = '댓글을 더 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     }
   };
   more();
