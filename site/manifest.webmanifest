@@ -1,7 +1,7 @@
 {
   "name": "Killi Chart",
   "short_name": "Killi Chart",
-  "description": "지금 뜨는 유튜브·인스타 순위, 15분마다 갱신",
+  "description": "지금 뜨는 유튜브 순위, 15분마다 갱신 · Trending YouTube charts, updated every 15 minutes",
   "lang": "ko",
   "start_url": "./?src=pwa",
   "scope": "./",

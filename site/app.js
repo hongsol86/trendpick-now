@@ -91,6 +91,7 @@ const catOf = () => (st.p === 'yt' ? st.cat : '전체');
 function render() {
   const country = COUNTRIES.find((x) => x.code === st.c);
   setLang(st.c);
+  document.querySelector('a[href^="privacy.html"]').href = `privacy.html?lang=${document.documentElement.lang}`;
   const cname = t('country.' + st.c);
   $('country').value = st.c;
   $('flag').textContent = country.flag;

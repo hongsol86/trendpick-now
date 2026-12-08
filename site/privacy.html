@@ -14,6 +14,8 @@
 </head>
 <body>
   <main class="wrap detail">
+    <p class="sub" style="margin-top:14px;text-align:right"><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a> · <a href="?lang=ja">日本語</a></p>
+    <section data-lang="ko" hidden>
     <h1 style="margin-top:20px">개인정보처리방침</h1>
     <p>Killi Chart는 회원가입이 없고, 이용자의 이름·연락처 같은 개인정보를 수집하지 않습니다.</p>
     <p>마지막으로 고른 국가는 이용자의 브라우저(localStorage)에만 저장되며 서버로 보내지 않습니다.</p>
@@ -24,8 +26,47 @@
     <h2 style="font-size:16px;margin-top:22px">홈 화면 앱</h2>
     <p>홈 화면에 추가하면 화면 파일과 마지막으로 본 순위 데이터가 이용자의 기기에만 저장되어, 연결이 느릴 때도 빠르게 열립니다. 이 데이터는 서버로 보내지 않습니다.</p>
     <p class="sub">시행일: 2026-12-07</p>
-    <a class="btn ghost" href="./">순위로 돌아가기</a>
+    <a class="btn ghost" href="./?c=KR">순위로 돌아가기</a>
+    </section>
+    <section data-lang="en" hidden>
+    <h1 style="margin-top:20px">Privacy Policy</h1>
+    <p>Killi Chart has no sign-up and does not collect personal information such as your name or contact details.</p>
+    <p>The country you last selected is stored only in your browser (localStorage) and is never sent to our server.</p>
+    <p>Post information shown in the rankings is public information obtained through the YouTube Data API and the Instagram Graph API, and each item links to the original post. Use of YouTube data is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.</p>
+    <h2 style="font-size:16px;margin-top:22px">Ads and cookies</h2>
+    <p>This site shows ads through Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</p>
+    <p>You can read how Google uses advertising cookies in <a href="https://policies.google.com/technologies/ads" style="text-decoration:underline">Google's advertising policies</a>, and you can turn off personalized ads in <a href="https://adssettings.google.com" style="text-decoration:underline">Google Ads Settings</a>. You can also opt out of other vendors' personalized ads at <a href="https://www.aboutads.info/choices" style="text-decoration:underline">aboutads.info</a>.</p>
+    <h2 style="font-size:16px;margin-top:22px">Home screen app</h2>
+    <p>If you add Killi Chart to your home screen, the page files and the rankings you last viewed are stored only on your device so the site opens quickly on slow connections. This data is never sent to our server.</p>
+    <p class="sub">Effective date: December 7, 2026</p>
+    <a class="btn ghost" href="./?c=US">Back to rankings</a>
+    </section>
+    <section data-lang="ja" hidden>
+    <h1 style="margin-top:20px">プライバシーポリシー</h1>
+    <p>Killi Chartには会員登録がなく、お名前や連絡先などの個人情報を収集しません。</p>
+    <p>最後に選んだ国はお使いのブラウザ(localStorage)にのみ保存され、サーバーには送信されません。</p>
+    <p>ランキングに表示される投稿の情報は、YouTube Data APIおよびInstagram Graph APIで取得した公開情報であり、元の投稿にリンクしています。YouTubeのデータの利用には<a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube利用規約</a>と<a href="https://policies.google.com/privacy" style="text-decoration:underline">Googleプライバシーポリシー</a>が適用されます。</p>
+    <h2 style="font-size:16px;margin-top:22px">広告とCookie</h2>
+    <p>当サイトはGoogle AdSenseによる広告を掲載しています。Googleなどの第三者配信事業者は、Cookieを使用して、当サイトや他のウェブサイトへの過去のアクセス情報に基づいて広告を配信することがあります。</p>
+    <p>GoogleによるCookieの使用方法は<a href="https://policies.google.com/technologies/ads" style="text-decoration:underline">Googleの広告ポリシー</a>でご確認いただけます。<a href="https://adssettings.google.com" style="text-decoration:underline">Google広告設定</a>でパーソナライズ広告を無効にできるほか、<a href="https://www.aboutads.info/choices" style="text-decoration:underline">aboutads.info</a>で他の配信事業者のパーソナライズ広告も無効にできます。</p>
+    <h2 style="font-size:16px;margin-top:22px">ホーム画面アプリ</h2>
+    <p>ホーム画面に追加すると、ページのファイルと最後に見たランキングのデータがお使いの端末にのみ保存され、回線が遅いときでもすばやく開けます。このデータがサーバーに送信されることはありません。</p>
+    <p class="sub">施行日:2026年12月7日</p>
+    <a class="btn ghost" href="./?c=JP">ランキングに戻る</a>
+    </section>
   </main>
+  <script>
+    // 언어: 주소의 ?lang= → 마지막으로 고른 나라 → 브라우저 언어 순
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang');
+      var c = null; try { c = localStorage.getItem('country'); } catch (e) {}
+      var nav = (navigator.language || '').slice(0, 2);
+      var lang = ['ko', 'en', 'ja'].indexOf(q) >= 0 ? q : c ? { KR: 'ko', US: 'en', JP: 'ja' }[c] : ['ko', 'en', 'ja'].indexOf(nav) >= 0 ? nav : 'en';
+      document.documentElement.lang = lang;
+      document.querySelector('section[data-lang="' + lang + '"]').hidden = false;
+      document.title = { ko: '개인정보처리방침', en: 'Privacy Policy', ja: 'プライバシーポリシー' }[lang] + ' · Killi Chart';
+    })();
+  </script>
   <script src="pwa.js" defer></script>
 </body>
 </html>
