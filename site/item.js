@@ -1,3 +1,4 @@
+import { markSeen } from './seen.js';
 import { COUNTRIES, guessCountry, loadJSON, ago, num, esc, img, share, SHARE_ICON, t, setLang, getLang } from './common.js';
 
 const q = new URLSearchParams(location.search);
@@ -36,6 +37,7 @@ $('back').href = listUrl;
     return;
   }
   document.title = `${x.title || t('post')} · Killi Chart`;
+  markSeen(id); // 이 영상을 봤다고 기록 → 순위 목록에서 흐리게 보인다
   const author = p === 'yt' ? x.author : x.author || x.username;
   const fan = p === 'yt' ? x.subs : x.followers;
   const views = x.views;

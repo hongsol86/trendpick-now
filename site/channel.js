@@ -1,4 +1,5 @@
 // 채널 상세 화면: 채널 순위에서 누르면 열린다. 구독자·7일 증가·두 순위, 지금 순위에 오른 이 채널 영상, 유튜브로 가기.
+import { isSeen } from './seen.js';
 import { COUNTRIES, guessCountry, loadJSON, ago, num, esc, img, share, SHARE_ICON, t, setLang, getLang } from './common.js';
 
 const q = new URLSearchParams(location.search);
@@ -73,7 +74,7 @@ $('back').href = listUrl;
     <div class="ad-unit" data-ad="detail"></div>
 
     <div class="panel"><h3>${t('ch.videos')}</h3>
-      ${list.length ? `<ol class="list ch-vids">${list.map((v) => `<li><a class="card" href="item.html?c=${c}&p=yt${v.per !== 'live' ? '&per=' + v.per : ''}&id=${encodeURIComponent(v.id)}">
+      ${list.length ? `<ol class="list ch-vids">${list.map((v) => `<li><a class="card${isSeen(v.id) ? ' seen' : ' unseen'}" href="item.html?c=${c}&p=yt${v.per !== 'live' ? '&per=' + v.per : ''}&id=${encodeURIComponent(v.id)}">
           <div class="thumb">${img(v.thumb)}</div>
           <div class="info"><p class="title">${esc(v.title) || t('noTitle')}</p><div class="sub">${t('per.' + v.per)} ${t('ch.rankN', v.rank)} · ${ago(v.publishedAt)}</div></div>
         </a></li>`).join('')}</ol>` : `<p class="sub">${t('ch.noVideos')}</p>`}

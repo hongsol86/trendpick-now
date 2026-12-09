@@ -2,8 +2,8 @@
 // - 화면 파일(html·css·js·아이콘): 캐시를 먼저 보여주고 뒤에서 새 버전으로 갈아끼운다.
 // - 순위 데이터(data/*.json): 항상 네트워크 먼저, 끊겼을 때만 마지막으로 받은 데이터를 보여준다.
 // - 광고·외부 주소는 건드리지 않는다.
-const CACHE = 'killi-v23';
-const SHELL = ['./', 'index.html', 'item.html', 'channel.html', 'style.css', 'app.js', 'item.js', 'channel.js', 'common.js', 'i18n.js', 'pwa.js', 'ads.js', 'analytics.js', 'config.js', 'icon-192.png'];
+const CACHE = 'killi-v24';
+const SHELL = ['./', 'index.html', 'item.html', 'channel.html', 'style.css', 'app.js', 'item.js', 'channel.js', 'common.js', 'i18n.js', 'pwa.js', 'seen.js', 'ads.js', 'analytics.js', 'config.js', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
