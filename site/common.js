@@ -9,15 +9,21 @@ export const COUNTRIES = [
 // 카테고리 값은 데이터 파일·주소에 쓰는 한국어 그대로 두고, 화면에는 t('cat.<값>')으로 보여준다
 export const CATS = ['전체', '음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
 
+// 처음 온 사람의 국가: 기기 시간대로 접속한 나라를 판별한다 (서버 없이 바로 알 수 있고, VPN이 아니면 실제 위치와 같다)
+// 시간대를 모를 때만 브라우저 언어를 본다. 목록에 없는 나라는 영어 화면인 미국으로 보낸다.
 export function guessCountry() {
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  if (tz === 'Asia/Seoul') return 'KR';
+  if (tz === 'Asia/Tokyo') return 'JP';
+  if (tz) return 'US';
   const langs = navigator.languages || [navigator.language || ''];
   for (const l of langs) {
     const v = l.toLowerCase();
     if (v.startsWith('ko')) return 'KR';
     if (v.startsWith('ja')) return 'JP';
-    if (v.endsWith('-us') || v === 'en') return 'US';
   }
-  return 'KR';
+  return 'US';
 }
 
 const cache = {};

@@ -1,7 +1,7 @@
-import { COUNTRIES, loadJSON, ago, num, esc, img, share, SHARE_ICON, t, setLang, getLang } from './common.js';
+import { COUNTRIES, guessCountry, loadJSON, ago, num, esc, img, share, SHARE_ICON, t, setLang, getLang } from './common.js';
 
 const q = new URLSearchParams(location.search);
-const c = COUNTRIES.some((x) => x.code === q.get('c')) ? q.get('c') : 'KR';
+const c = COUNTRIES.some((x) => x.code === q.get('c')) ? q.get('c') : guessCountry();
 const p = q.get('p') === 'ig' ? 'ig' : 'yt';
 const id = q.get('id');
 const per = ['day', 'week', 'month'].includes(q.get('per')) ? q.get('per') : null;
