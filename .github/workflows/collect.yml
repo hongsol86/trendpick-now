@@ -60,7 +60,7 @@ jobs:
           ADSENSE_CLIENT: ${{ vars.ADSENSE_CLIENT }}
           ADSENSE_SLOT_FEED: ${{ vars.ADSENSE_SLOT_FEED }}
           ADSENSE_SLOT_DETAIL: ${{ vars.ADSENSE_SLOT_DETAIL }}
-          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID || 'G-HHDPHQ28ZW' }}
         run: |
           echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}', adClient: '${ADSENSE_CLIENT}', adSlotFeed: '${ADSENSE_SLOT_FEED}', adSlotDetail: '${ADSENSE_SLOT_DETAIL}', gaId: '${GA_MEASUREMENT_ID}' };" > site/config.js
           if [ -n "$ADSENSE_CLIENT" ]; then
