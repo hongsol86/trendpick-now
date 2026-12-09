@@ -64,3 +64,11 @@ cd site && python3 -m http.server 8080
 | `open_privacy` | 개인정보처리방침 링크 | page |
 
 광고 클릭은 Google iframe 안이라 잴 수 없다 → AdSense 보고서에서 확인.
+
+## 운영 안전장치
+
+- **유튜브 하루 한도:** `collector/config.mjs`의 `YT_QUOTA_DAILY`(9,500). 남은 실행 몫을 남겨 두고 남는 만큼만 채널 찾기·구독자 갱신. 사용량은 `site/data/meta.json`의 `ytUnitsToday`, `ytUnitsYesterday`.
+- **상태 백업:** 하루 한 번 `state-backup` 브랜치에 `state.json.gz`(최신 1개). 캐시가 지워지면 다음 실행이 여기서 복구.
+- **인스타그램 수집:** 기본 꺼짐. 저장소 Variables `IG_ENABLED=1`이면 켜짐.
+- **수집 지킴이:** `ops/cloudflare-worker.js`를 Cloudflare Worker로 배포하고 15분 예약 실행. 25분 넘게 갱신이 없으면 수집을 다시 시작.
+- **문의 메일:** 저장소 Variables `CONTACT_EMAIL`이 있으면 서비스 소개 페이지에 표시.
