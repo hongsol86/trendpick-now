@@ -108,7 +108,9 @@ function render() {
   document.title = 'Killi Chart';
 
   $('updated').textContent = data ? t('updated', ago(data.updatedAt)) : '';
-  $('note').textContent = st.per === 'acct' ? acctNote() : st.per === 'live' ? t('note.live.' + st.p) : t('note.' + st.per);
+  // 채널 순위 화면은 설명 문구 없이 바로 목록을 보여준다
+  $('note').textContent = st.per === 'acct' ? '' : st.per === 'live' ? t('note.live.' + st.p) : t('note.' + st.per);
+  $('note').hidden = st.per === 'acct';
 
   if (!data) {
     $('content').innerHTML = `<p class="empty">${t('loadFail')}</p>`;
@@ -158,15 +160,7 @@ function renderList(p) {
 
 
 
-// ---------- 인스타그램 핫한 계정 ----------
-function acctNote() {
-  if (st.sort === 'total') return t('note.total.' + st.p);
-  const base = t('note.gain.' + st.p);
-  const d = data?.coveredDays;
-  if (d == null || d >= 7) return base;
-  return `${base} ${d < 1 ? t('note.fresh') : t('note.partial', d.toFixed(1).replace('.0', ''))}`;
-}
-
+// ---------- 채널·계정 순위 ----------
 function renderAccounts() {
   const list = (st.sort === 'total' ? data.byTotal : data.accounts) || [];
   if (!list.length) return `<p class="empty">${t('emptyAcct')}</p>`;
