@@ -81,7 +81,7 @@ jobs:
           if [ -n "$ADSENSE_CLIENT" ]; then
             echo "google.com, ${ADSENSE_CLIENT#ca-}, DIRECT, f08c47fec0942fa0" > site/ads.txt
             # 사이트 확인용: AdSense가 읽는 고정 HTML에 계정 메타 태그와 광고 코드를 넣는다
-            for f in site/index.html site/item.html site/privacy.html site/about.html; do
+            for f in site/index.html site/item.html site/channel.html site/privacy.html site/about.html; do
               sed -i "s#</head>#  <meta name=\"google-adsense-account\" content=\"${ADSENSE_CLIENT}\">\n  <script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}\" crossorigin=\"anonymous\"></script>\n</head>#" "$f"
             done
           fi

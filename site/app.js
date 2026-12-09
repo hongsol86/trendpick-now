@@ -173,7 +173,12 @@ function renderAccounts() {
   list.forEach((a, i) => {
     if (i > 0 && i % AD_EVERY === 0) html += '<li class="ad-banner" data-ad="feed"></li>';
     const sign = a.gain > 0 ? '+' : a.gain < 0 ? '−' : '';
-    html += `<li><a class="card acct" href="${esc(a.url)}" target="_blank" rel="noopener">
+    // 유튜브 채널은 사이트 안의 채널 상세 화면으로, 인스타 계정은 원본으로
+    const href = st.p === 'yt' && a.id
+      ? `channel.html?c=${st.c}&id=${encodeURIComponent(a.id)}${st.sort === 'total' ? '&sort=total' : ''}`
+      : esc(a.url);
+    const ext = href.startsWith('channel.html') ? '' : ' target="_blank" rel="noopener"';
+    html += `<li><a class="card acct" href="${href}"${ext}>
       <div class="rank"><span class="n">${a.rank}</span></div>
       <div class="avatar">${a.avatar ? img(a.avatar, a.name) : ''}</div>
       <div class="info"><p class="title">${esc(a.name)}</p>

@@ -266,3 +266,13 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .about-list { margin: 8px 0 12px; padding-left: 20px; line-height: 1.7; }
 .about-list li { margin: 2px 0; }
 .stale { margin: 4px 16px 8px; padding: 8px 12px; font-size: 12px; border-radius: 10px; background: #fff4e5; color: #8a5300; }
+/* 채널 상세 */
+.ch-head { display: flex; align-items: center; gap: 14px; margin: 16px 2px 4px; }
+.ch-head h1 { margin: 0; font-size: 20px; }
+.ch-avatar { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; flex: none; background: var(--chip); }
+.ch-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kpi-gains .g.down { color: var(--down); }
+.kpi-gains .g small { font-size: 12px; font-weight: 700; }
+.ch-vids { margin: 0; padding: 0; list-style: none; }
+.ch-vids .card { background: transparent; padding: 4px 0; margin: 0 0 6px; }
+.ch-vids .thumb { width: 120px; }

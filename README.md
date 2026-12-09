@@ -49,7 +49,8 @@ cd site && python3 -m http.server 8080
 | --- | --- | --- |
 | `select_item` | 순위 카드 → 상세 | rank, position, country, period, category, item_id |
 | `open_original` | 상세 썸네일 → 유튜브 | platform, country, item_id |
-| `open_channel` | 채널 순위 카드 → 유튜브 채널 | rank, country, sort |
+| `select_channel` | 채널 순위 카드 → 채널 상세 | rank, country, sort |
+| `open_channel_youtube` | 채널 상세 → 유튜브 채널 | country |
 | `select_period` | 기간 버튼 | period, country |
 | `select_category` | 카테고리 칩 | category, country |
 | `select_sort` | 채널 순위 기준 | sort, country |

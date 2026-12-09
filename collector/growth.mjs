@@ -71,7 +71,7 @@ export function hotChannels(state, cc, now) {
     const g = growth(s.fh, now);
     maxSpan = Math.max(maxSpan, g.span);
     list.push({
-      u: s.handle || '', name: s.name || '', avatar: s.avatar || null, followers: g.latest, gain: g.gain, pct: g.pct,
+      id, u: s.handle || '', name: s.name || '', avatar: s.avatar || null, followers: g.latest, gain: g.gain, pct: g.pct,
       url: s.handle ? `https://www.youtube.com/${s.handle}` : `https://www.youtube.com/channel/${id}`,
     });
   }

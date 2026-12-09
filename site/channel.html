@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>채널 · Killi Chart</title>
+  <meta name="theme-color" content="#ff3d57">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Killi Chart">
+  <meta property="og:title" content="Killi Chart">
+  <meta property="og:description" content="지금 뜨는 유튜브 순위, 15분마다 갱신 · Trending YouTube charts for KR, US, JP">
+  <meta property="og:image" content="https://killichart.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://killichart.com/og.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Killi Chart">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="bar">
+        <a class="icon-btn" id="back" href="./" aria-label="순위로 돌아가기" data-i18n-aria="back">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+        <div class="logo"><b>Killi Chart</b></div>
+        <span class="updated" id="updated"></span>
+        <button class="icon-btn" id="share" aria-label="공유" data-i18n-aria="share"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap detail" id="content"><p class="empty" data-i18n="loading">불러오는 중…</p></main>
+  <script src="config.js"></script>
+  <script src="analytics.js"></script>
+  <script src="ads.js"></script>
+  <script src="pwa.js" defer></script>
+  <script type="module" src="channel.js"></script>
+</body>
+</html>

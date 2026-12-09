@@ -28,7 +28,7 @@
     app_mode: standalone ? 'home_screen' : 'browser',
   });
 
-  const page = /item\.html/.test(location.pathname) ? 'detail' : /privacy\.html/.test(location.pathname) ? 'privacy' : 'list';
+  const page = /item\.html/.test(location.pathname) ? 'detail' : /channel\.html/.test(location.pathname) ? 'channel' : /about\.html/.test(location.pathname) ? 'about' : /privacy\.html/.test(location.pathname) ? 'privacy' : 'list';
   const cur = () => {
     const p = new URLSearchParams(location.search);
     return { country: p.get('c') || '', period: p.get('per') || 'live', category: p.get('cat') || '전체' };
@@ -63,9 +63,11 @@
         item_id: new URL(el.href).searchParams.get('id') || '',
       });
     }
-    // 채널 순위 카드 → 유튜브 채널로 나감
+    // 채널 상세 → 유튜브 채널로 나감
+    if (on('a.yt-go')) return track('open_channel_youtube', { country: new URLSearchParams(location.search).get('c') || '' });
+    // 채널 순위 카드 → 채널 상세 화면
     if (on('a.card.acct')) {
-      return track('open_channel', {
+      return track('select_channel', {
         rank: Number(el.querySelector('.rank .n')?.textContent) || 0,
         country: c.country,
         sort: new URLSearchParams(location.search).get('sort') || 'gain',

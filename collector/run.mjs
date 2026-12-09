@@ -142,7 +142,7 @@ if (process.env.YT_API_KEY) {
       nextMap[v.id] = { t: now, r, v: h.vRecent };
       if (v.views >= MIN_VIEWS_YT) {
         const { channelId, thumbLarge, ...m } = v;
-        observe(state, cc, 'yt', { ...m, thumbLarge, subs: state.ytSubs[v.channelId]?.n ?? null }, v.views, now);
+        observe(state, cc, 'yt', { ...m, ch: channelId, thumbLarge, subs: state.ytSubs[v.channelId]?.n ?? null }, v.views, now);
       }
       const ageH = (now - v.publishedAt) / HOUR;
       if (v.views < MIN_VIEWS_YT || ageH > MAX_AGE_H.yt) continue;
@@ -272,7 +272,7 @@ for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
     // 실시간 = 최근 3시간 조회수 증가량 순 (예전 하이프 점수 대신)
     const list = rank(liveItems(state, cc, p, now), `${cc}:${p}`);
-    out[cc][p] = list.map(({ raw, channelId, ...x }) => x);
+    out[cc][p] = list.map(({ raw, channelId, ...x }) => (channelId ? { ...x, ch: channelId } : x));
     for (const per of PERIODS) {
       const pl = rank(periodItems(state, cc, p, per, now), `${cc}:${p}:${per}`);
       ((periodOut[cc] ||= {})[per] ||= {})[p] = pl.map(({ raw, channelId, ...x }) => x);
