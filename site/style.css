@@ -265,3 +265,4 @@ li[id^='r'] { scroll-margin-top: 140px; }
 
 .about-list { margin: 8px 0 12px; padding-left: 20px; line-height: 1.7; }
 .about-list li { margin: 2px 0; }
+.stale { margin: 4px 16px 8px; padding: 8px 12px; font-size: 12px; border-radius: 10px; background: #fff4e5; color: #8a5300; }

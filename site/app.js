@@ -109,6 +109,10 @@ function render() {
   document.title = 'Killi Chart';
 
   $('updated').textContent = data ? t('updated', ago(data.updatedAt)) : '';
+  // 수집이 45분 넘게 멈춰 있으면 오래된 순위라고 알린다
+  const late = data && Date.now() - data.updatedAt > 45 * 60e3;
+  $('stale').hidden = !late;
+  if (late) $('stale').textContent = t('stale', ago(data.updatedAt));
   // 채널 순위 화면은 설명 문구 없이 바로 목록을 보여준다
   $('note').textContent = st.per === 'acct' ? '' : st.per === 'live' ? t('note.live.' + st.p) : t('note.' + st.per);
   $('note').hidden = st.per === 'acct';
