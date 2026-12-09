@@ -67,7 +67,7 @@
       var q = new URLSearchParams(location.search).get('lang');
       var c = null; try { c = localStorage.getItem('country'); } catch (e) {}
       var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      var nav = tz === 'Asia/Seoul' ? 'ko' : tz === 'Asia/Tokyo' ? 'ja' : tz ? 'en' : (navigator.language || '').slice(0, 2);
+      var nav = tz === 'Asia/Seoul' ? 'ko' : tz === 'Asia/Tokyo' ? 'ja' : 'en';
       var lang = ['ko', 'en', 'ja'].indexOf(q) >= 0 ? q : c ? { KR: 'ko', US: 'en', JP: 'ja' }[c] : ['ko', 'en', 'ja'].indexOf(nav) >= 0 ? nav : 'en';
       document.documentElement.lang = lang;
       document.querySelector('section[data-lang="' + lang + '"]').hidden = false;

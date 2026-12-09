@@ -10,20 +10,13 @@ export const COUNTRIES = [
 export const CATS = ['전체', '음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
 
 // 처음 온 사람의 국가: 기기 시간대로 접속한 나라를 판별한다 (서버 없이 바로 알 수 있고, VPN이 아니면 실제 위치와 같다)
-// 시간대를 모를 때만 브라우저 언어를 본다. 목록에 없는 나라는 영어 화면인 미국으로 보낸다.
+// 목록에 없는 나라이거나 알 수 없으면 미국 순위(영어 화면)로 보낸다.
 export function guessCountry() {
   let tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   if (tz === 'Asia/Seoul') return 'KR';
   if (tz === 'Asia/Tokyo') return 'JP';
-  if (tz) return 'US';
-  const langs = navigator.languages || [navigator.language || ''];
-  for (const l of langs) {
-    const v = l.toLowerCase();
-    if (v.startsWith('ko')) return 'KR';
-    if (v.startsWith('ja')) return 'JP';
-  }
-  return 'US';
+  return 'US'; // 그 밖의 나라, 시간대를 알 수 없을 때
 }
 
 const cache = {};
