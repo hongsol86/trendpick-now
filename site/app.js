@@ -92,6 +92,7 @@ function render() {
   const country = COUNTRIES.find((x) => x.code === st.c);
   setLang(st.c);
   document.querySelector('a[href^="privacy.html"]').href = `privacy.html?lang=${document.documentElement.lang}`;
+  document.querySelector('a[href^="about.html"]').href = `about.html?lang=${document.documentElement.lang}`;
   $('country').value = st.c;
   $('flag').textContent = country.flag;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.p === st.p);

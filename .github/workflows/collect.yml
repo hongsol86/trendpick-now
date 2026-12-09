@@ -67,6 +67,7 @@ jobs:
       #   ADSENSE_SLOT_FEED    순위 목록 25위마다 들어가는 광고 단위 ID
       #   ADSENSE_SLOT_DETAIL  상세 화면 지표와 댓글 사이 광고 단위 ID
       #   GA_MEASUREMENT_ID    Google Analytics 4 측정 ID 예) G-ABC123XYZ (방문·클릭 기록)
+      #   CONTACT_EMAIL        서비스 소개 페이지에 보여줄 문의 메일 (비우면 숨김)
       - name: 웹 설정 파일 만들기
         env:
           YT_BROWSER_KEY: ${{ secrets.YT_BROWSER_KEY }}
@@ -74,12 +75,13 @@ jobs:
           ADSENSE_SLOT_FEED: ${{ vars.ADSENSE_SLOT_FEED }}
           ADSENSE_SLOT_DETAIL: ${{ vars.ADSENSE_SLOT_DETAIL }}
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID || 'G-HHDPHQ28ZW' }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
         run: |
-          echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}', adClient: '${ADSENSE_CLIENT}', adSlotFeed: '${ADSENSE_SLOT_FEED}', adSlotDetail: '${ADSENSE_SLOT_DETAIL}', gaId: '${GA_MEASUREMENT_ID}' };" > site/config.js
+          echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}', adClient: '${ADSENSE_CLIENT}', adSlotFeed: '${ADSENSE_SLOT_FEED}', adSlotDetail: '${ADSENSE_SLOT_DETAIL}', gaId: '${GA_MEASUREMENT_ID}', contact: '${CONTACT_EMAIL}' };" > site/config.js
           if [ -n "$ADSENSE_CLIENT" ]; then
             echo "google.com, ${ADSENSE_CLIENT#ca-}, DIRECT, f08c47fec0942fa0" > site/ads.txt
             # 사이트 확인용: AdSense가 읽는 고정 HTML에 계정 메타 태그와 광고 코드를 넣는다
-            for f in site/index.html site/item.html site/privacy.html; do
+            for f in site/index.html site/item.html site/privacy.html site/about.html; do
               sed -i "s#</head>#  <meta name=\"google-adsense-account\" content=\"${ADSENSE_CLIENT}\">\n  <script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}\" crossorigin=\"anonymous\"></script>\n</head>#" "$f"
             done
           fi

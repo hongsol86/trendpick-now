@@ -262,3 +262,6 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .card.acct .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .periods button[hidden] { display: none; }
 .sub .gain.down { color: var(--muted); }
+
+.about-list { margin: 8px 0 12px; padding-left: 20px; line-height: 1.7; }
+.about-list li { margin: 2px 0; }
