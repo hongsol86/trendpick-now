@@ -36,3 +36,30 @@ cd site && python3 -m http.server 8080
 반응: 유튜브 = 조회수 + 좋아요×5 + 댓글×10, 릴스 = 조회수 + 좋아요×5 + 댓글×15, 사진 = (좋아요 + 댓글×3)×10.
 
 순위 안정화: 최근 속도는 약 3시간 흐름으로 평균(`config.mjs`의 `VELOCITY_TAU_H`). 숫자를 키우면 순위가 더 천천히 바뀐다.
+
+## 방문·클릭 기록 (Google Analytics 4)
+
+저장소 Variables에 `GA_MEASUREMENT_ID`(예: `G-ABC123XYZ`)를 넣으면 켜진다. 코드는 `site/analytics.js`.
+
+- 자동 수집: 일별 방문자, 페이지뷰, 유입 경로(참조 사이트·utm 꼬리표), 기기, 국가
+- 홍보 링크에는 utm 꼬리표를 붙인다. 예) `https://killichart.com/?utm_source=youtube&utm_medium=shorts&utm_campaign=1209`
+- 모든 이벤트에 `app_mode`(home_screen / browser)가 붙는다
+
+| 이벤트 | 언제 | 값 |
+| --- | --- | --- |
+| `select_item` | 순위 카드 → 상세 | rank, position, country, period, category, item_id |
+| `open_original` | 상세 썸네일 → 유튜브 | platform, country, item_id |
+| `open_channel` | 채널 순위 카드 → 유튜브 채널 | rank, country, sort |
+| `select_period` | 기간 버튼 | period, country |
+| `select_category` | 카테고리 칩 | category, country |
+| `select_sort` | 채널 순위 기준 | sort, country |
+| `select_platform` | 유튜브/인스타 탭 | platform, country |
+| `select_country` | 국가 선택 | country, page |
+| `share` | 공유 버튼 | page, country |
+| `back_to_list` | 상세 → 순위 | country |
+| `a2hs_click` / `a2hs_dismiss` / `app_installed` | 홈 화면 추가 카드 | page |
+| `comments_more` | 댓글 더 보기 | |
+| `pull_refresh` | 당겨서 새로고침 | country |
+| `open_privacy` | 개인정보처리방침 링크 | page |
+
+광고 클릭은 Google iframe 안이라 잴 수 없다 → AdSense 보고서에서 확인.

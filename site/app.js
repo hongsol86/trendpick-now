@@ -204,7 +204,7 @@ addEventListener('touchend', () => {
   const pulled = parseInt($('ptr').style.height) >= 40;
   $('ptr').style.height = '0';
   startY = null;
-  if (pulled) load(true);
+  if (pulled) { window.KilliTrack?.('pull_refresh', { country: st.c }); load(true); }
 });
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
