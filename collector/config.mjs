@@ -26,6 +26,14 @@ export const YT_POOL_CHECK_H = 1;
 
 export const CATEGORIES = ['음악', '엔터', '게임', '스포츠', '뉴스', '뷰티·패션', '기타'];
 
+// 인스타그램 수집 켜기. 화면에서 숨겨 둔 동안은 꺼서 앱 차단 위험을 없앤다.
+// 다시 켜려면 저장소 Variables에 IG_ENABLED=1 을 넣는다 (화면은 app.js의 SHOW_IG도 함께 true로).
+export const IG_ENABLED = process.env.IG_ENABLED === '1';
+
+// 유튜브 API 하루 한도 (태평양 시간 자정에 초기화). 남은 실행에 필요한 몫을 남겨 두고, 남는 만큼만 채널 찾기·구독자 갱신에 쓴다.
+export const YT_QUOTA_DAILY = 9500; // 실제 한도 10,000에서 여유를 둔 값
+export const YT_QUOTA_RUN_RESERVE = 70; // 실행 1번(차트·뷰티 채널·차트 채널 구독자)에 드는 대략의 유닛
+
 // 인스타: 한 번 실행할 때 조회할 최대 계정 수 (15분마다 실행 → 시간당 약 4배)
 export const IG_BUDGET_PER_RUN = Number(process.env.IG_BUDGET_PER_RUN || 30);
 // 앱 사용량(x-app-usage call_count %)이 이 값을 넘으면 이번 실행의 인스타 조회를 멈춘다

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   COUNTRIES, IG_BUDGET_PER_RUN, MAX_AGE_H, MIN_VIEWS_YT, TOP_N, CAT_TOP_N, HISTORY_HOURS, CATEGORIES,
   YT_COMMENTS_TOP, YT_COMMENTS_PER_VIDEO, YT_COMMENTS_REFRESH_H, YT_POOL_CHECK_H,
+  IG_ENABLED, YT_QUOTA_DAILY, YT_QUOTA_RUN_RESERVE,
 } from './config.mjs';
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
@@ -36,6 +37,17 @@ if (!state.unblock20261205) {
 migrateFromCalendarPeriods(state, now);
 delete state.hist; // 상세 화면 그래프를 없애면서 쓰지 않는 기록
 delete state.kw; // 검색어 탭을 없애면서 쓰지 않는 기록
+// ---------- 유튜브 하루 사용량 ----------
+// 한도는 태평양 시간 자정에 초기화된다. 오늘 쓴 양 + 남은 실행에 필요한 몫을 넘지 않는 만큼만 추가 작업을 한다.
+const quota = (state.ytQuota ||= { day: '', used: 0 });
+{
+  const ptDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(now);
+  if (quota.day !== ptDay) Object.assign(quota, { prevDay: quota.day, prevUsed: quota.used, day: ptDay, used: 0 });
+}
+const ptClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
+const minsLeft = 24 * 60 - (Number(ptClock.slice(0, 2)) * 60 + Number(ptClock.slice(3, 5)));
+const quotaSpare = () => YT_QUOTA_DAILY - quota.used - ytUnits() - Math.ceil(minsLeft / 15) * YT_QUOTA_RUN_RESERVE;
+
 const out = Object.fromEntries(COUNTRIES.map((cc) => [cc, { yt: [], ig: [] }]));
 const errors = [];
 
@@ -78,7 +90,8 @@ if (process.env.YT_API_KEY) {
 
   // 채널 찾기: 나라별 구독자 순위용으로 검색해 모은다 (한 번에 1회, 하루 한도 안에서)
   try {
-    await discoverChannels(state, now);
+    if (quotaSpare() >= 100) await discoverChannels(state, now);
+    else console.log(`[yt] discover skipped — quota spare ${quotaSpare()}`);
   } catch (e) {
     errors.push(`yt discover: ${e.message}`);
   }
@@ -95,7 +108,7 @@ if (process.env.YT_API_KEY) {
   const pool = Object.entries(state.ytSubs)
     .filter(([id, s]) => s.found && !stale.has(id) && (!s.t || now - s.t > 24 * HOUR))
     .sort((a, b) => (a[1].t || 0) - (b[1].t || 0)) // 새로 찾은 채널, 오래된 채널부터
-    .slice(0, 50 * 12)
+    .slice(0, 50 * Math.max(0, Math.min(12, quotaSpare() - Math.ceil(stale.size / 50))))
     .map(([id]) => id);
   for (const id of pool) stale.add(id);
   try {
@@ -140,7 +153,7 @@ if (process.env.YT_API_KEY) {
 }
 
 // ---------- 인스타그램 ----------
-if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
+if (IG_ENABLED && process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) {
   const accounts = [];
   for (const cc of COUNTRIES) for (const s of SEEDS[cc] || []) accounts.push({ ...s, cc });
 
@@ -289,11 +302,15 @@ if (process.env.YT_API_KEY && !process.env.YT_BROWSER_KEY) {
 
 // ---------- 저장 ----------
 state.lastRun = now;
+quota.used += ytUnits();
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const meta = {
   updatedAt: now,
   countries: COUNTRIES,
   ytUnits: ytUnits(),
+  ytUnitsToday: quota.used,
+  ytQuotaDay: quota.day,
+  ytUnitsYesterday: quota.prevUsed ?? null,
   igCalls: igCalls(),
   igUsage: igUsage(),
   errors: errors.length,

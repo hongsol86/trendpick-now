@@ -9,7 +9,7 @@ on:
     paths: ['site/**', 'collector/**', '.github/workflows/**']
 
 permissions:
-  contents: read
+  contents: write   # state-backup 브랜치에 하루 한 번 기록 백업
   pages: write
   id-token: write
 
@@ -40,11 +40,24 @@ jobs:
           key: state-${{ github.run_id }}
           restore-keys: state-
 
+      # 캐시가 지워졌으면 하루 한 번 저장해 둔 백업(state-backup 브랜치)에서 되살린다
+      - name: 백업에서 상태 복구 (캐시가 없을 때만)
+        run: |
+          if [ -f state/state.json ]; then echo "cache ok"; exit 0; fi
+          if git fetch --depth 1 origin state-backup 2>/dev/null; then
+            mkdir -p state
+            git show FETCH_HEAD:state.json.gz | gunzip > state/state.json
+            echo "restored from state-backup ($(git log -1 --format=%cI FETCH_HEAD))"
+          else
+            echo "no backup yet — starting fresh"
+          fi
+
       - name: 수집과 순위 계산
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ENABLED: ${{ vars.IG_ENABLED }}   # 1이면 인스타그램 수집 (화면에서 숨긴 동안은 비워 둔다)
           YT_BROWSER_KEY: ${{ secrets.YT_BROWSER_KEY }}
         run: node collector/run.mjs
 
@@ -77,6 +90,24 @@ jobs:
         with:
           path: state
           key: state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # 하루 한 번(마지막 백업이 20시간보다 오래됐을 때) 상태를 state-backup 브랜치에 덮어쓴다. 기록은 남기지 않고 최신 1개만.
+      - name: 상태 백업 (하루 한 번)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f state/state.json ] || exit 0
+          last=0
+          if git fetch --depth 1 origin state-backup 2>/dev/null; then last=$(git log -1 --format=%ct FETCH_HEAD); fi
+          if [ $(( $(date +%s) - last )) -lt 72000 ]; then echo "backup is fresh"; exit 0; fi
+          dir=$(mktemp -d)
+          gzip -c state/state.json > "$dir/state.json.gz"
+          cd "$dir"
+          git init -q -b state-backup
+          git add state.json.gz
+          git -c user.name="killi-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "state backup $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" state-backup
+          echo "backed up $(du -h state.json.gz | cut -f1)"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
