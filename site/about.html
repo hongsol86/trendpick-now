@@ -22,7 +22,7 @@
   <main class="wrap detail">
     <p class="sub" style="margin-top:14px;text-align:right"><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a> · <a href="?lang=ja">日本語</a></p>
 
-    <section data-lang="ko" hidden>
+    <section data-lang="ko">
     <h1 style="margin-top:20px">Killi Chart 소개</h1>
     <p>Killi Chart는 한국·미국·일본에서 <b>지금 조회수가 가장 빠르게 늘고 있는 유튜브 영상</b>을 15분마다 순위로 보여주는 서비스입니다. 누적 조회수가 아니라 최근에 얼마나 많이 늘었는지를 기준으로 하기 때문에, 막 뜨기 시작한 영상을 가장 먼저 발견할 수 있습니다.</p>
     <h2 style="font-size:16px;margin-top:22px">순위는 이렇게 정해요</h2>
@@ -97,7 +97,7 @@
       var nav = tz === 'Asia/Seoul' ? 'ko' : tz === 'Asia/Tokyo' ? 'ja' : 'en';
       var lang = ['ko', 'en', 'ja'].indexOf(q) >= 0 ? q : c ? { KR: 'ko', US: 'en', JP: 'ja' }[c] : nav;
       document.documentElement.lang = lang;
-      document.querySelector('section[data-lang="' + lang + '"]').hidden = false;
+      document.querySelectorAll('section[data-lang]').forEach(function (el) { el.hidden = el.dataset.lang !== lang; });
       document.title = { ko: '서비스 소개', en: 'About', ja: 'サービス紹介' }[lang] + ' · Killi Chart';
       document.querySelector('footer a').href = 'privacy.html?lang=' + lang;
       // 문의 메일: config.js의 contact 값이 있을 때만 보여준다 (저장소 Variables의 CONTACT_EMAIL)

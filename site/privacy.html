@@ -24,7 +24,7 @@
 <body>
   <main class="wrap detail">
     <p class="sub" style="margin-top:14px;text-align:right"><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a> · <a href="?lang=ja">日本語</a></p>
-    <section data-lang="ko" hidden>
+    <section data-lang="ko">
     <h1 style="margin-top:20px">개인정보처리방침</h1>
     <p>Killi Chart는 회원가입이 없고, 이용자의 이름·연락처 같은 개인정보를 수집하지 않습니다.</p>
     <p>마지막으로 고른 국가는 이용자의 브라우저(localStorage)에만 저장되며 서버로 보내지 않습니다.</p>
@@ -79,7 +79,7 @@
       var nav = tz === 'Asia/Seoul' ? 'ko' : tz === 'Asia/Tokyo' ? 'ja' : 'en';
       var lang = ['ko', 'en', 'ja'].indexOf(q) >= 0 ? q : c ? { KR: 'ko', US: 'en', JP: 'ja' }[c] : ['ko', 'en', 'ja'].indexOf(nav) >= 0 ? nav : 'en';
       document.documentElement.lang = lang;
-      document.querySelector('section[data-lang="' + lang + '"]').hidden = false;
+      document.querySelectorAll('section[data-lang]').forEach(function (el) { el.hidden = el.dataset.lang !== lang; });
       document.title = { ko: '개인정보처리방침', en: 'Privacy Policy', ja: 'プライバシーポリシー' }[lang] + ' · Killi Chart';
     })();
   </script>
