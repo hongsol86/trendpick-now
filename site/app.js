@@ -92,7 +92,6 @@ function render() {
   const country = COUNTRIES.find((x) => x.code === st.c);
   setLang(st.c);
   document.querySelector('a[href^="privacy.html"]').href = `privacy.html?lang=${document.documentElement.lang}`;
-  const cname = t('country.' + st.c);
   $('country').value = st.c;
   $('flag').textContent = country.flag;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.p === st.p);
@@ -106,7 +105,7 @@ function render() {
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
   history.replaceState(null, '', urlFor());
-  document.title = `${st.per === 'acct' ? t('title.acct.' + st.p, cname) : t('title.list', cname, t('tab.' + st.p))} · Killi Chart`;
+  document.title = 'Killi Chart';
 
   $('updated').textContent = data ? t('updated', ago(data.updatedAt)) : '';
   $('note').textContent = st.per === 'acct' ? acctNote() : st.per === 'live' ? t('note.live.' + st.p) : t('note.' + st.per);
