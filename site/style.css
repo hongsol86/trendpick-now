@@ -278,7 +278,6 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .ch-vids .thumb { width: 120px; }
 
 /* 본 영상 / 안 본 영상 */
-.card.unseen .title { font-weight: 800; }
 .title .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin: 0 6px 2px 0; vertical-align: middle; }
 .card.fresh .title .dot { box-shadow: 0 0 0 0 rgba(255, 61, 87, 0.6); animation: kc-pulse 1.6s ease-out infinite; }
 @keyframes kc-pulse { 70% { box-shadow: 0 0 0 7px rgba(255, 61, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 61, 87, 0); } }

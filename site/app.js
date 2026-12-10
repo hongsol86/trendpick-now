@@ -165,11 +165,13 @@ function renderList(p) {
       : `<b class="gain">${t('gainOf', st.per, num(x.gain))}</b>`;
     const meta = [author && esc(author), ago(x.publishedAt), figure].filter(Boolean).join(' · ');
     const seen = isSeen(x.id);
+    // 빨간 점: 올라온 지 24시간 안 된 영상
+    const recent = x.publishedAt && Date.now() - x.publishedAt < 864e5;
     const cls = seen ? ' seen' : fresh.has(x.id) ? ' unseen fresh' : ' unseen';
     html += `<li><a class="card${cls}" href="${link(p, x)}">
       <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
       <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>
-      <div class="info"><p class="title">${seen ? '' : '<i class="dot" aria-hidden="true"></i>'}${esc(x.title) || t('noTitle')}</p><div class="sub wrap2">${meta}</div></div>
+      <div class="info"><p class="title">${recent ? '<i class="dot" aria-hidden="true"></i>' : ''}${esc(x.title) || t('noTitle')}</p><div class="sub wrap2">${meta}</div></div>
     </a></li>`;
   });
   html += `</ol><p class="end">${t('end', items.length)}</p>`;
