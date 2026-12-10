@@ -144,3 +144,11 @@ export async function searchChannels(cc, lang, q, order, pageToken) {
   const j = await call('search', params, 100);
   return { ids: (j.items || []).map((it) => it.id?.channelId).filter(Boolean), next: j.nextPageToken || '' };
 }
+
+// 채널이 추천하는 채널(채널 홈의 '추천 채널' 섹션). 1유닛.
+export async function fetchFeaturedChannels(channelId) {
+  const j = await call('channelSections', { part: 'contentDetails', channelId });
+  const out = new Set();
+  for (const it of j.items || []) for (const id of it.contentDetails?.channels || []) if (id !== channelId) out.add(id);
+  return [...out];
+}

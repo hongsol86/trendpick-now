@@ -12,7 +12,7 @@ import {
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { recordFollowers, hotAccounts, hotChannels } from './growth.mjs';
-import { discoverChannels } from './discover.mjs';
+import { seedChannels, crawlFeatured, discoverChannels } from './discover.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
@@ -90,6 +90,13 @@ if (process.env.YT_API_KEY) {
 
   // 채널 찾기: 나라별 구독자 순위용으로 검색해 모은다 (한 번에 1회, 하루 한도 안에서)
   try {
+    const seeded = seedChannels(state, now);
+    if (seeded) console.log(`[yt] seeded ${seeded} channels`);
+    // 추천 채널 따라가기 (싸다: 채널 1개당 1유닛) → 남으면 검색 (비싸다: 1회 100유닛)
+    if (quotaSpare() >= 60) {
+      const c = await crawlFeatured(state, now, 20);
+      console.log(`[yt] featured crawl: ${c.crawled} channels → ${c.added} new`);
+    }
     if (quotaSpare() >= 100) await discoverChannels(state, now);
     else console.log(`[yt] discover skipped — quota spare ${quotaSpare()}`);
   } catch (e) {
@@ -117,6 +124,8 @@ if (process.env.YT_API_KEY) {
       const s = (state.ytSubs[id] ||= {});
       Object.assign(s, c, { t: now });
       recordFollowers(s, c.n, now);
+      // 차트에 오른 구독자 10만 이상 채널은 차트에서 빠져도 채널 순위에 계속 남긴다
+      if (c.n >= 100000) for (const cc of Object.keys(s.seen || {})) (s.found ||= {})[cc] ||= now;
     }
   } catch (e) {
     errors.push(`yt subs: ${e.message}`);
