@@ -75,7 +75,7 @@ jobs:
           ADSENSE_SLOT_FEED: ${{ vars.ADSENSE_SLOT_FEED }}
           ADSENSE_SLOT_DETAIL: ${{ vars.ADSENSE_SLOT_DETAIL }}
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID || 'G-HHDPHQ28ZW' }}
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'hongsol86@gmail.com' }}
         run: |
           echo "window.TP_CONFIG = { ytKey: '${YT_BROWSER_KEY}', adClient: '${ADSENSE_CLIENT}', adSlotFeed: '${ADSENSE_SLOT_FEED}', adSlotDetail: '${ADSENSE_SLOT_DETAIL}', gaId: '${GA_MEASUREMENT_ID}', contact: '${CONTACT_EMAIL}' };" > site/config.js
           if [ -n "$ADSENSE_CLIENT" ]; then
