@@ -149,11 +149,9 @@ function renderList(p) {
       html += '<li class="ad-banner" data-ad="feed"></li>';
     }
     // 채널명 · 업로드 시점 · 순위 기준 숫자
-    // 실시간 탭은 총 조회수, 오늘·이번 주·이번 달 탭은 순위 기준인 그 기간 증가분을 보여준다
+    // 모든 탭에서 순위 기준인 그 기간 조회수 증가분을 보여준다 (실시간 = 최근 3시간)
     const author = p === 'yt' ? x.author : x.author || x.username;
-    const figure = st.per === 'live'
-      ? t('views', num(x.views), x.est)
-      : `<b class="gain">${t('gainOf', st.per, num(x.gain))}</b>`;
+    const figure = `<b class="gain">${t('gainOf', st.per, num(x.gain || 0))}</b>`;
     const meta = [author && esc(author), ago(x.publishedAt), figure].filter(Boolean).join(' · ');
     const seen = isSeen(x.id);
     // 왼쪽 빨간 줄: 올라온 지 24시간 안 된 영상 / 본 영상은 흐리게
