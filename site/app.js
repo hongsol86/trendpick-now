@@ -3,7 +3,7 @@ const SHOW_IG = false;
 import {
   COUNTRIES, CATS, guessCountry, loadJSON, ago, num, esc, deltaHTML, typeBadge, img, share, SHARE_ICON, t, setLang,
 } from './common.js';
-import { isSeen, newSince } from './seen.js';
+import { isSeen } from './seen.js';
 
 const AD_EVERY = 25;
 const PERS = ['live', 'day', 'week', 'month', 'acct']; // acct = 핫한 계정(인스타)·채널(유튜브)
@@ -123,10 +123,6 @@ function render() {
     return;
   }
   $('content').innerHTML = st.per === 'acct' ? renderAccounts() : renderList(st.p);
-  $('fresh-go')?.addEventListener('click', () => {
-    const el = document.querySelector('.card.fresh');
-    if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' });
-  });
   window.KilliAds?.fill();
 }
 
@@ -145,12 +141,7 @@ const link = (p, x) => `item.html?c=${st.c}&p=${p}${st.per !== 'live' ? '&per=' 
 function renderList(p) {
   const items = pick(p);
   if (!items.length) return `<p class="empty">${t('emptyCat')}</p>`;
-  // 지난 방문 이후 새로 순위에 들어온 영상, 아직 안 본 영상
-  const fresh = newSince(`${st.c}:${p}:${st.per}:${catOf()}`, items.map((x) => x.id));
-  const freshUnseen = items.filter((x) => fresh.has(x.id) && !isSeen(x.id)).length;
-  let html = freshUnseen
-    ? `<button class="fresh-bar" id="fresh-go"><i class="dot"></i>${t('freshBar', freshUnseen)}<span>${t('freshGo')}</span></button>`
-    : '';
+  let html = '';
   html += '<ol class="list">';
   items.forEach((x, i) => {
     if (i > 0 && i % AD_EVERY === 0) {
@@ -165,9 +156,9 @@ function renderList(p) {
       : `<b class="gain">${t('gainOf', st.per, num(x.gain))}</b>`;
     const meta = [author && esc(author), ago(x.publishedAt), figure].filter(Boolean).join(' · ');
     const seen = isSeen(x.id);
-    // 빨간 점: 올라온 지 24시간 안 된 영상
+    // 빨간 점·왼쪽 빨간 줄: 올라온 지 24시간 안 된 영상 / 본 영상은 흐리게
     const recent = x.publishedAt && Date.now() - x.publishedAt < 864e5;
-    const cls = seen ? ' seen' : fresh.has(x.id) ? ' unseen fresh' : ' unseen';
+    const cls = (seen ? ' seen' : '') + (recent ? ' recent' : '');
     html += `<li><a class="card${cls}" href="${link(p, x)}">
       <div class="rank"><span class="n">${x.r}</span>${deltaHTML(x.d, x.n)}</div>
       <div class="thumb ${p === 'ig' ? 'sq' : ''}">${img(x.thumb)}${typeBadge(p, x)}</div>

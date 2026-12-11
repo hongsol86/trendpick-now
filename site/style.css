@@ -277,19 +277,10 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .ch-vids .card { background: transparent; padding: 4px 0; margin: 0 0 6px; }
 .ch-vids .thumb { width: 120px; }
 
-/* 본 영상 / 안 본 영상 */
+/* 본 영상(흐리게), 24시간 안에 올라온 영상(빨간 점·왼쪽 빨간 줄) */
 .title .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin: 0 6px 2px 0; vertical-align: middle; }
-.card.fresh .title .dot { box-shadow: 0 0 0 0 rgba(255, 61, 87, 0.6); animation: kc-pulse 1.6s ease-out infinite; }
-@keyframes kc-pulse { 70% { box-shadow: 0 0 0 7px rgba(255, 61, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 61, 87, 0); } }
-.card.fresh { box-shadow: inset 3px 0 0 var(--accent); }
+.card.recent { box-shadow: inset 3px 0 0 var(--accent); }
 .card.seen { background: transparent; }
 .card.seen .thumb img { opacity: 0.45; filter: grayscale(0.6); }
 .card.seen .title { color: var(--muted); font-weight: 500; }
 .card.seen .rank .n { color: var(--muted); }
-.seen-badge { position: absolute; left: 5px; top: 5px; font-size: 10px; font-weight: 700; background: rgba(0, 0, 0, 0.72); color: #fff; padding: 2px 6px; border-radius: 4px; }
-.fresh-bar { display: flex; align-items: center; gap: 8px; width: calc(100% - 0px); margin: 0 0 10px; padding: 11px 14px; border: 0; border-radius: 12px;
-  background: #fff0f2; color: #c2132f; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
-.fresh-bar span { margin-left: auto; font-weight: 800; }
-.fresh-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; animation: kc-pulse 1.6s ease-out infinite; }
-@media (prefers-color-scheme: dark) { .fresh-bar { background: #3a1820; color: #ff9aa9; } }
-@media (prefers-reduced-motion: reduce) { .card.fresh .title .dot, .fresh-bar .dot { animation: none; } }

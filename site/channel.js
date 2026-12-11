@@ -74,7 +74,7 @@ $('back').href = listUrl;
     <div class="ad-unit" data-ad="detail"></div>
 
     <div class="panel"><h3>${t('ch.videos')}</h3>
-      ${list.length ? `<ol class="list ch-vids">${list.map((v) => `<li><a class="card${isSeen(v.id) ? ' seen' : ' unseen'}" href="item.html?c=${c}&p=yt${v.per !== 'live' ? '&per=' + v.per : ''}&id=${encodeURIComponent(v.id)}">
+      ${list.length ? `<ol class="list ch-vids">${list.map((v) => `<li><a class="card${isSeen(v.id) ? ' seen' : ''}${Date.now() - v.publishedAt < 864e5 ? ' recent' : ''}" href="item.html?c=${c}&p=yt${v.per !== 'live' ? '&per=' + v.per : ''}&id=${encodeURIComponent(v.id)}">
           <div class="thumb">${img(v.thumb)}</div>
           <div class="info"><p class="title">${esc(v.title) || t('noTitle')}</p><div class="sub">${t('per.' + v.per)} ${t('ch.rankN', v.rank)} · ${ago(v.publishedAt)}</div></div>
         </a></li>`).join('')}</ol>` : `<p class="sub">${t('ch.noVideos')}</p>`}
