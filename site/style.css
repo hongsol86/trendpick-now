@@ -277,8 +277,7 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .ch-vids .card { background: transparent; padding: 4px 0; margin: 0 0 6px; }
 .ch-vids .thumb { width: 120px; }
 
-/* 본 영상(흐리게), 24시간 안에 올라온 영상(빨간 점·왼쪽 빨간 줄) */
-.title .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin: 0 6px 2px 0; vertical-align: middle; }
+/* 본 영상(흐리게), 24시간 안에 올라온 영상(왼쪽 빨간 줄) */
 .card.recent { box-shadow: inset 3px 0 0 var(--accent); }
 .card.seen { background: transparent; }
 .card.seen .thumb img { opacity: 0.45; filter: grayscale(0.6); }
