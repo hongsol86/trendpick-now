@@ -170,6 +170,9 @@ function renderList(p) {
 
 
 // ---------- 채널·계정 순위 ----------
+// 유튜브는 구독자 수를 앞 3자리만 공개한다 (예: 3,360,000). 그 단위보다 적게 늘면 증가가 0으로 보인다.
+const subsStep = (n) => (n >= 1000 ? 10 ** (Math.floor(Math.log10(n)) - 2) : 1);
+
 function renderAccounts() {
   const list = (st.sort === 'total' ? data.byTotal : data.accounts) || [];
   if (!list.length) return `<p class="empty">${t('emptyAcct')}</p>`;
@@ -187,7 +190,7 @@ function renderAccounts() {
       <div class="avatar">${a.avatar ? img(a.avatar, a.name) : ''}</div>
       <div class="info"><p class="title">${esc(a.name)}</p>
         <div class="sub">${[a.u && (st.p === 'ig' ? '@' + esc(a.u) : esc(a.u)), t(st.p === 'ig' ? 'followers' : 'subs', num(a.followers))].filter(Boolean).join(' · ')}</div>
-        <div class="sub">${a.days != null && a.days < 1 ? t('gainRecording') : t('gain7', `<b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}`)}</div></div>
+        <div class="sub">${a.days != null && a.days < 1 ? t('gainRecording') : a.gain === 0 && st.p === 'yt' ? t('gainUnder', num(subsStep(a.followers))) : t('gain7', `<b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}`)}</div></div>
     </a></li>`;
   });
   return html + `</ol><p class="end">${t('end', list.length)}</p>`;

@@ -59,7 +59,7 @@ $('back').href = listUrl;
       <div class="kpi-main"><div class="l">${t('ch.subs')}</div><div class="v">${full(ch.followers)}</div></div>
       <div class="kpi-gains">
         <div><div class="l">${t('ch.gain7')}</div>
-          ${ch.days != null && ch.days < 1 ? `<div class="g"><small>${t('gainRecording')}</small></div>` : `<div class="g${ch.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(ch.gain))}${ch.pct ? ` <small>(${sign}${(Math.abs(ch.pct) * 100).toFixed(2)}%)</small>` : ''}</div>`}</div>
+          ${ch.days != null && ch.days < 1 ? `<div class="g"><small>${t('gainRecording')}</small></div>` : ch.gain === 0 ? `<div class="g"><small>${t('gainUnder', num(10 ** (Math.floor(Math.log10(Math.max(ch.followers, 1000))) - 2)))}</small></div>` : `<div class="g${ch.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(ch.gain))}${ch.pct ? ` <small>(${sign}${(Math.abs(ch.pct) * 100).toFixed(2)}%)</small>` : ''}</div>`}</div>
       </div>
     </section>
 
