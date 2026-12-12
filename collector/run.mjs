@@ -12,7 +12,7 @@ import {
 import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetchVideos, ytUnits } from './youtube.mjs';
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { recordFollowers, hotAccounts, hotChannels } from './growth.mjs';
-import { seedChannels, crawlFeatured, discoverChannels } from './discover.mjs';
+import { seedChannels, crawlFeatured, discoverChannels, belongsTo } from './discover.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
@@ -112,10 +112,16 @@ if (process.env.YT_API_KEY) {
       (s.seen ||= {})[cc] = now; // 이 나라 차트에 마지막으로 보인 시각
       if (!s.t || now - s.t > 6 * HOUR) stale.add(v.channelId);
     }
+  // 순위 대상(한국·미국·일본) 채널은 12시간마다, 처음 찾은 채널은 바로 한 번 조회한다.
+  // 채널 50개에 1유닛이라 싸다: 실행마다 최소 4유닛(200개)은 쓰고, 여유가 있으면 12유닛까지.
+  const CCS = ['KR', 'US', 'JP'];
+  const inScope = (st) => CCS.some((cc) => belongsTo(st, cc, now, 8 * 24 * HOUR));
+  const poolUnits = Math.max(4, Math.min(12, quotaSpare() - Math.ceil(stale.size / 50)));
   const pool = Object.entries(state.ytSubs)
-    .filter(([id, s]) => s.found && !stale.has(id) && (!s.t || now - s.t > 24 * HOUR))
-    .sort((a, b) => (a[1].t || 0) - (b[1].t || 0)) // 새로 찾은 채널, 오래된 채널부터
-    .slice(0, 50 * Math.max(0, Math.min(12, quotaSpare() - Math.ceil(stale.size / 50))))
+    .filter(([id, st]) => st.found && !stale.has(id) && (!st.t || (inScope(st) && now - st.t > 12 * HOUR)))
+    // 처음 찾은 채널 → 구독자 많은 채널 → 오래 갱신 안 된 채널 순
+    .sort((a, b) => (!!a[1].t - !!b[1].t) || (b[1].n || 0) - (a[1].n || 0) || (a[1].t || 0) - (b[1].t || 0))
+    .slice(0, 50 * poolUnits)
     .map(([id]) => id);
   for (const id of pool) stale.add(id);
   try {
@@ -135,7 +141,8 @@ if (process.env.YT_API_KEY) {
     const chartLast = Math.max(0, ...Object.values(s.seen || {}));
     const chartRecent = now - chartLast <= 8 * 24 * HOUR;
     if (s.found) {
-      if (s.t && !chartRecent && (s.n || 0) < 10000) delete state.ytSubs[id];
+      // 구독자 1만 미만이거나, 한 번 조회해 보니 한국·미국·일본 채널이 아니면 지운다
+      if (s.t && !chartRecent && ((s.n || 0) < 10000 || !['KR', 'US', 'JP'].some((cc) => belongsTo(s, cc, now, 0)))) delete state.ytSubs[id];
     } else if (!chartRecent && now - (s.t || 0) > 8 * 24 * HOUR) delete state.ytSubs[id];
   }
 

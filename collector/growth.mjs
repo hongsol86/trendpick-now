@@ -72,6 +72,7 @@ export function hotChannels(state, cc, now) {
     maxSpan = Math.max(maxSpan, g.span);
     list.push({
       id, u: s.handle || '', name: s.name || '', avatar: s.avatar || null, followers: g.latest, gain: g.gain, pct: g.pct,
+      days: Math.round((g.span / D) * 10) / 10, // 이 채널 기록 기간(일). 1일 미만이면 화면에 '기록 중'
       url: s.handle ? `https://www.youtube.com/${s.handle}` : `https://www.youtube.com/channel/${id}`,
     });
   }

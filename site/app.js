@@ -187,7 +187,7 @@ function renderAccounts() {
       <div class="avatar">${a.avatar ? img(a.avatar, a.name) : ''}</div>
       <div class="info"><p class="title">${esc(a.name)}</p>
         <div class="sub">${[a.u && (st.p === 'ig' ? '@' + esc(a.u) : esc(a.u)), t(st.p === 'ig' ? 'followers' : 'subs', num(a.followers))].filter(Boolean).join(' · ')}</div>
-        <div class="sub">${t('gain7', `<b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}`)}</div></div>
+        <div class="sub">${a.days != null && a.days < 1 ? t('gainRecording') : t('gain7', `<b class="gain${a.gain < 0 ? ' down' : ''}">${sign}${num(Math.abs(a.gain))}</b>${a.pct ? ` (${sign}${(Math.abs(a.pct) * 100).toFixed(2)}%)` : ''}`)}</div></div>
     </a></li>`;
   });
   return html + `</ol><p class="end">${t('end', list.length)}</p>`;
