@@ -284,8 +284,3 @@ li[id^='r'] { scroll-margin-top: 140px; }
 .card.seen .title { color: var(--muted); font-weight: 500; }
 .card.seen .rank .n { color: var(--muted); }
 
-/* 쇼츠 / 일반 영상 */
-.seg { display: inline-flex; margin: 10px 16px 0; padding: 3px; gap: 2px; border-radius: 10px; background: var(--chip); }
-.seg[hidden] { display: none; }
-.seg button { padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--muted); background: transparent; }
-.seg button[aria-pressed='true'] { background: var(--card); color: var(--text, inherit); box-shadow: 0 1px 2px rgba(0,0,0,.12); }

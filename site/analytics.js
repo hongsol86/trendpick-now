@@ -44,7 +44,6 @@
 
     if (on('#periods button')) return track('select_period', { period: el.dataset.per, country: c.country });
     if (on('#chips button')) return track('select_category', { category: el.dataset.cat, country: c.country });
-    if (on('#fmt button')) return track('select_format', { format: el.dataset.fmt, country: c.country });
     if (on('#sortchips button')) return track('select_sort', { sort: el.dataset.sort, country: c.country });
     if (on('#tabs button')) return track('select_platform', { platform: el.dataset.p, country: c.country });
     if (on('#share')) return track('share', { page, country: c.country });
