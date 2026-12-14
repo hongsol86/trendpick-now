@@ -17,6 +17,7 @@ const st = {
   sort: q.get('sort') === 'total' ? 'total' : 'gain',
   cat: CATS.includes(q.get('cat')) ? q.get('cat') : '전체',
   per: PERS.includes(q.get('per')) ? q.get('per') : 'live',
+  fmt: ['short', 'long'].includes(q.get('fmt')) ? q.get('fmt') : 'all', // 쇼츠 / 일반 영상 / 전체
 };
 let data = null;
 
@@ -57,6 +58,14 @@ $('chips').onclick = (e) => {
   scrollTo0();
 };
 
+$('fmt').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.dataset.fmt === st.fmt) return;
+  st.fmt = b.dataset.fmt;
+  render();
+  scrollTo0();
+};
+
 $('periods').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -82,12 +91,18 @@ function urlFor() {
   if (st.per !== 'live') params.set('per', st.per);
   if (st.per === 'acct' && st.sort === 'total') params.set('sort', 'total');
   if (catOf() !== '전체') params.set('cat', catOf());
+  if (st.per !== 'acct' && st.fmt !== 'all') params.set('fmt', st.fmt);
   return `?${params}`;
 }
 
 // 실제로 적용되는 카테고리 (인스타그램은 항상 전체)
 const catOf = () => (st.p === 'yt' ? st.cat : '전체');
 
+
+function setMeta(sel, attr, val, make) {
+  const el = document.querySelector(sel) || make?.();
+  if (el) el.setAttribute(attr, val);
+}
 
 function render() {
   const country = COUNTRIES.find((x) => x.code === st.c);
@@ -102,12 +117,26 @@ function render() {
   $('per-acct').textContent = t('acct.' + st.p);
   if (st.per === 'acct') $('chips').hidden = true;
   $('sortchips').hidden = st.per !== 'acct';
+  $('fmt').hidden = st.per === 'acct' || st.p !== 'yt';
+  for (const b of $('fmt').children) b.setAttribute('aria-pressed', b.dataset.fmt === st.fmt);
   for (const b of $('sortchips').children) b.setAttribute('aria-pressed', b.dataset.sort === st.sort);
   for (const b of $('chips').children) b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
   for (const b of $('periods').children) b.setAttribute('aria-pressed', b.dataset.per === st.per);
 
   history.replaceState(null, '', urlFor());
-  document.title = 'Killi Chart';
+  // 검색에 잘 걸리도록 화면마다 제목·설명·대표 주소를 다르게 붙인다
+  const cname = t('country.' + st.c);
+  const cat = catOf() !== '전체' ? t('cat.' + catOf()) : st.fmt === 'all' ? '' : t('fmt.' + st.fmt);
+  const [title, desc] = st.per === 'acct'
+    ? (st.sort === 'total' ? [t('seo.chTotal', cname), t('seo.chTotalDesc', cname)] : [t('seo.chGain', cname), t('seo.chGainDesc', cname)])
+    : [t('seo.video', cname, st.per, cat), t('seo.videoDesc', cname, st.per)];
+  document.title = `${title} · Killi Chart`;
+  setMeta('meta[name="description"]', 'content', desc);
+  setMeta('meta[property="og:title"]', 'content', title);
+  setMeta('meta[property="og:description"]', 'content', desc);
+  setMeta('link[rel="canonical"]', 'href', `https://killichart.com/${urlFor()}`, () => {
+    const l = document.createElement('link'); l.rel = 'canonical'; document.head.appendChild(l); return l;
+  });
 
   $('updated').textContent = data ? t('updated', ago(data.updatedAt)) : '';
   // 수집이 45분 넘게 멈춰 있으면 오래된 순위라고 알린다
@@ -128,12 +157,16 @@ function render() {
 
 function pick(p) {
   const all = data[p] || [];
-  if (catOf() === '전체')
-    return all.filter((x) => x.rank <= MAX_ALL).map((x) => ({ ...x, r: x.rank, d: x.delta, n: x.isNew }));
-  return all
-    .filter((x) => x.cat === catOf() && x.crank && x.crank <= MAX_CAT)
-    .sort((a, b) => a.crank - b.crank)
-    .map((x) => ({ ...x, r: x.crank, d: x.cdelta, n: x.cnew }));
+  let list = catOf() === '전체'
+    ? all.filter((x) => x.rank <= MAX_ALL || st.fmt !== 'all').sort((a, b) => a.rank - b.rank)
+        .map((x) => ({ ...x, r: x.rank, d: x.delta, n: x.isNew }))
+    : all.filter((x) => x.cat === catOf() && x.crank).sort((a, b) => a.crank - b.crank)
+        .map((x) => ({ ...x, r: x.crank, d: x.cdelta, n: x.cnew }));
+  if (st.fmt === 'all') return catOf() === '전체' ? list : list.filter((x) => x.r <= MAX_CAT);
+  // 쇼츠만 / 일반 영상만: 걸러낸 뒤 1위부터 다시 매긴다 (순위 변동 표시는 전체 기준이라 숨긴다)
+  const want = st.fmt === 'short';
+  list = list.filter((x) => !!x.short === want).slice(0, catOf() === '전체' ? MAX_ALL : MAX_CAT);
+  return list.map((x, i) => ({ ...x, r: i + 1, d: null, n: false }));
 }
 
 const link = (p, x) => `item.html?c=${st.c}&p=${p}${st.per !== 'live' ? '&per=' + st.per : ''}&id=${encodeURIComponent(x.id)}`;

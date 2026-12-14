@@ -53,6 +53,7 @@ cd site && python3 -m http.server 8080
 | `open_channel_youtube` | 채널 상세 → 유튜브 채널 | country |
 | `select_period` | 기간 버튼 | period, country |
 | `select_category` | 카테고리 칩 | category, country |
+| `select_format` | 전체/쇼츠/일반 영상 | format, country |
 | `select_sort` | 채널 순위 기준 | sort, country |
 | `select_platform` | 유튜브/인스타 탭 | platform, country |
 | `select_country` | 국가 선택 | country, page |
