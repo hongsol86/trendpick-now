@@ -76,7 +76,8 @@ export function windowItems(state, cc, p, per, now) {
     const last = e.s[e.s.length - 1];
     if (last[0] < from) continue; // 구간 안에서 한 번도 못 본 게시물
     // 실시간은 지금도 차트에 보이는 게시물만 (3시간 넘게 못 봤으면 빠진다)
-    const gain = Math.max(0, Math.round(last[1] - baseAt(e, from)));
+    // 증가분은 0 이상, 그리고 현재 조회수를 넘을 수 없다 (라이브·조회수 보정으로 조회수가 줄어든 경우)
+    const gain = Math.max(0, Math.min(Math.round(last[1] - baseAt(e, from)), e.m.views ?? Infinity));
     out.push({ ...e.m, raw: gain, gain });
   }
   return out;

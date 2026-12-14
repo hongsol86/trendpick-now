@@ -48,6 +48,8 @@ const ptClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Los_Angele
 const minsLeft = 24 * 60 - (Number(ptClock.slice(0, 2)) * 60 + Number(ptClock.slice(3, 5)));
 const quotaSpare = () => YT_QUOTA_DAILY - quota.used - ytUnits() - Math.ceil(minsLeft / 15) * YT_QUOTA_RUN_RESERVE;
 
+const chByName = new Map();
+for (const [id, st] of Object.entries(state.ytSubs || {})) if (st.name && !chByName.has(st.name)) chByName.set(st.name, id);
 const out = Object.fromEntries(COUNTRIES.map((cc) => [cc, { yt: [], ig: [] }]));
 const errors = [];
 
@@ -288,7 +290,11 @@ for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
     // 실시간 = 최근 3시간 조회수 증가량 순 (예전 하이프 점수 대신)
     const list = rank(liveItems(state, cc, p, now), `${cc}:${p}`);
-    out[cc][p] = list.map(({ raw, channelId, ...x }) => (channelId ? { ...x, ch: channelId } : x));
+    // 채널 ID가 없는 예전 기록은 채널 이름으로 찾아 채운다 (채널 상세 화면의 '순위에 오른 영상'용)
+    out[cc][p] = list.map(({ raw, channelId, ...x }) => {
+      const ch = channelId || x.ch || (p === 'yt' && chByName.get(x.author));
+      return ch ? { ...x, ch } : x;
+    });
     for (const per of PERIODS) {
       const pl = rank(periodItems(state, cc, p, per, now), `${cc}:${p}:${per}`);
       ((periodOut[cc] ||= {})[per] ||= {})[p] = pl.map(({ raw, channelId, ...x }) => x);
