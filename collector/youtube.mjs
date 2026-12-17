@@ -1,4 +1,5 @@
 import { YT_CHART_PAGES, YT_CATEGORIES, YT_CAT_MAP } from './config.mjs';
+import { localeHints } from './locale.mjs';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 let units = 0;
@@ -104,6 +105,11 @@ function toVideo(it) {
     comments: st.commentCount != null ? Number(st.commentCount) : null,
     short: dur > 0 && dur <= 180,
     dur, // 영상 길이(초)
+    // 나라 판단용(locale.mjs): 오디오 언어·기본 언어, 설명·태그의 글자 종류, 음원 유통사
+    audioLang: s.defaultAudioLanguage || undefined,
+    lang: s.defaultLanguage || undefined,
+    ...localeHints(s),
+    lc: 1, // 위 정보를 받은 기록 (예전 기록과 구분)
   };
 }
 

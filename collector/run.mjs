@@ -13,6 +13,7 @@ import { fetchCountry, fetchSubscribers, fetchComments, fetchRecentUploads, fetc
 import { fetchAccount, igCalls, igUsage, igOverLimit } from './instagram.mjs';
 import { recordFollowers, hotAccounts, hotChannels } from './growth.mjs';
 import { seedChannels, crawlFeatured, discoverChannels, belongsTo } from './discover.mjs';
+import { isLocal } from './locale.mjs';
 import { hype, freshness, reactionYT, reactionIG } from './score.mjs';
 import { PERIODS, WINDOWS, observe, periodItems, liveItems, pruneLive, migrateFromCalendarPeriods } from './periods.mjs';
 
@@ -148,6 +149,7 @@ if (process.env.YT_API_KEY) {
     } else if (!chartRecent && now - (s.t || 0) > 8 * 24 * HOUR) delete state.ytSubs[id];
   }
 
+  const foreign = {};
   for (const [cc, vids] of Object.entries(ytByCountry)) {
     const prevMap = state.ytPrev[cc] || {};
     const nextMap = {};
@@ -158,6 +160,8 @@ if (process.env.YT_API_KEY) {
         publishedAt: v.publishedAt, followers: state.ytSubs[v.channelId]?.n,
       });
       nextMap[v.id] = { t: now, r, v: h.vRecent };
+      // 한국·일본: 그 나라 말로 만든 영상만 순위에 넣는다 (조회수가 전 세계 합계라서, locale.mjs 참고)
+      if (!isLocal(v, state.ytSubs[v.channelId], cc)) { foreign[cc] = (foreign[cc] || 0) + 1; continue; }
       if (v.views >= MIN_VIEWS_YT) {
         const { channelId, thumbLarge, ...m } = v;
         observe(state, cc, 'yt', { ...m, ch: channelId, thumbLarge, subs: state.ytSubs[v.channelId]?.n ?? null }, v.views, now);
@@ -168,6 +172,7 @@ if (process.env.YT_API_KEY) {
     }
     state.ytPrev[cc] = nextMap;
   }
+  console.log(`[yt] 다른 나라 영상 제외: ${JSON.stringify(foreign)}`);
 }
 
 // ---------- 인스타그램 ----------
@@ -289,14 +294,16 @@ const periodOut = {};
 for (const cc of COUNTRIES) {
   for (const p of ['yt', 'ig']) {
     // 실시간 = 최근 3시간 조회수 증가량 순 (예전 하이프 점수 대신)
-    const list = rank(liveItems(state, cc, p, now), `${cc}:${p}`);
+    // 예전에 저장된 다른 나라 영상도 순위에서 뺀다
+    const local = (items) => (p === 'yt' ? items.filter((x) => isLocal(x, state.ytSubs[x.ch], cc)) : items);
+    const list = rank(local(liveItems(state, cc, p, now)), `${cc}:${p}`);
     // 채널 ID가 없는 예전 기록은 채널 이름으로 찾아 채운다 (채널 상세 화면의 '순위에 오른 영상'용)
     out[cc][p] = list.map(({ raw, channelId, ...x }) => {
       const ch = channelId || x.ch || (p === 'yt' && chByName.get(x.author));
       return ch ? { ...x, ch } : x;
     });
     for (const per of PERIODS) {
-      const pl = rank(periodItems(state, cc, p, per, now), `${cc}:${p}:${per}`);
+      const pl = rank(local(periodItems(state, cc, p, per, now)), `${cc}:${p}:${per}`);
       ((periodOut[cc] ||= {})[per] ||= {})[p] = pl.map(({ raw, channelId, ...x }) => x);
     }
   }
