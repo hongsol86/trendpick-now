@@ -9,7 +9,8 @@
 - `collector/` — 15분마다 실행되는 수집기 (Node 22, 외부 패키지 없음)
   - `youtube.mjs` 국가별 인기 차트(전체 200 + 카테고리별 50) 수집
   - `instagram.mjs` Business Discovery로 시드 계정(`ig-seeds.json`)의 최근 게시물 수집
-  - `score.mjs` 하이프 점수 계산, `config.mjs` 조정 가능한 숫자
+  - `periods.mjs` 기간별 조회수 증가량(순위 기준) 계산, `locale.mjs` 한국·일본 영상 판별
+  - `score.mjs` 예전 하이프 점수 계산 (지금 순위에는 쓰지 않음), `config.mjs` 조정 가능한 숫자
   - `run.mjs` 전체 실행 → `site/data/*.json` 생성, 상태는 `state/state.json`
 - `site/` — 정적 모바일웹 (빌드 과정 없음). `index.html` 순위, `item.html` 상세
 - `.github/workflows/collect.yml` — GitHub Actions가 15분마다 수집하고 GitHub Pages에 배포
@@ -30,12 +31,16 @@ node collector/run.mjs           # site/data 생성
 cd site && python3 -m http.server 8080
 ```
 
-## 하이프 점수 (초기값)
+## 순위 계산 방식
 
-`√(최근 시간당 반응 증가) × 가속도(0.3~4) × 신선도 ÷ 계정규모^0.15`, 플랫폼별로 따로 0~100 정규화.
-반응: 유튜브 = 조회수 + 좋아요×5 + 댓글×10, 릴스 = 조회수 + 좋아요×5 + 댓글×15, 사진 = (좋아요 + 댓글×3)×10.
+선택한 기간 동안 **늘어난 조회수**가 많은 순서다. 좋아요, 댓글, 채널 크기는 순위에 넣지 않는다. 계산은 `collector/periods.mjs`, 순위 매기기는 `collector/run.mjs`의 `rank`.
 
-순위 안정화: 최근 속도는 약 3시간 흐름으로 평균(`config.mjs`의 `VELOCITY_TAU_H`). 숫자를 키우면 순위가 더 천천히 바뀐다.
+- 기간: 최근 3시간, 24시간, 7일, 30일. 모두 지금부터 거꾸로 재는 이동 구간이다.
+- 예) 3시간 전 10만 회였던 영상이 지금 13만 회면 3시간 순위에서는 3만으로 계산한다.
+- 기간 안에 올라온 영상은 지금까지의 조회수 전체가 증가량이다.
+- 기간이 시작된 뒤에 처음 수집한 영상은 게시 시점(0회)과 처음 수집한 시점 사이를 직선으로 이어 시작 조회수를 추정한다.
+- 한국·일본은 그 나라 영상으로 판별된 것만 넣고(언어, 제목·채널 이름의 글자, 채널 국가 등. `collector/locale.mjs`), 미국은 거르지 않는다. 유튜브 조회수가 전 세계 합계라서 해외 대형 영상이 순위를 차지하는 것을 막기 위해서다.
+- 전체는 200위, 카테고리별은 50위까지(`config.mjs`의 `TOP_N`, `CAT_TOP_N`).
 
 ## 방문·클릭 기록 (Google Analytics 4)
 
